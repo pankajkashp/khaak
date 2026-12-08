@@ -13,9 +13,11 @@ const variants = {
   secondary: "border border-fg text-fg",
 } as const;
 
+export const buttonClass = (variant: keyof typeof variants = "primary") => `${base} ${variants[variant]}`;
+
 export function Button({ href, children, variant = "primary" }: Props) {
   return (
-    <a href={href} className={`${base} ${variants[variant]}`}>
+    <a href={href} className={buttonClass(variant)}>
       {children}
     </a>
   );

@@ -63,8 +63,9 @@ reports/              screenshots per phase
 | 1 | S0 dust preloader, S2 particle hero | Done |
 | 2 | S1 storefront scrub | Waiting for video |
 | 3 | S3 exploded layers | Waiting for shoe.glb |
-| 4 | S4 colorway takeover | Waiting for colorways |
-| 5 | S5 rain test, S9 drop and physics footer | Next |
+| 4 | S4 colorway takeover | Done (image spin, 3D spin after shoe.glb) |
+| 5 | S9 drop and physics footer | Done |
+| 5b | S5 rain test | Waiting for before/after images |
 | 6 | S6 sketch, S7 streets, S8 ribbon | If time |
 | 7 | Mobile pass, performance, deploy | Last |
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { NAV, SECTIONS, SITE } from "@/lib/config";
+import { NAV, SECTIONS, SITE, TAKEOVER } from "@/lib/config";
 import { THEME_ATTR } from "@/lib/theme";
 import { registerGsap, ScrollTrigger } from "@/lib/motion";
 
@@ -14,16 +14,26 @@ export function Nav() {
     registerGsap();
     const nav = ref.current;
     if (!nav) return;
+    let active: string | null = null;
+    const liveTheme = (id: string, fallback: string) =>
+      document.getElementById(id)?.getAttribute(THEME_ATTR) ?? fallback;
     const triggers = SECTIONS.map((section) =>
       ScrollTrigger.create({
         trigger: `#${section.id}`,
         start: `top top+=${NAV.heightPx / 2}`,
         end: `bottom top+=${NAV.heightPx / 2}`,
         onToggle: (self) => {
-          if (self.isActive) nav.setAttribute(THEME_ATTR, section.theme);
+          if (!self.isActive) return;
+          active = section.id;
+          nav.setAttribute(THEME_ATTR, liveTheme(section.id, section.theme));
         },
       }),
     );
+    const onTheme = (e: Event) => {
+      const section = SECTIONS.find((s) => s.id === active);
+      if (section) nav.setAttribute(THEME_ATTR, liveTheme(section.id, (e as CustomEvent<string>).detail));
+    };
+    window.addEventListener(TAKEOVER.themeEvent, onTheme);
     const solid = ScrollTrigger.create({
       trigger: NAV.solidAfter,
       start: "bottom top",
@@ -31,6 +41,7 @@ export function Nav() {
       onToggle: (self) => nav.toggleAttribute("data-solid", self.isActive),
     });
     return () => {
+      window.removeEventListener(TAKEOVER.themeEvent, onTheme);
       triggers.forEach((t) => t.kill());
       solid.kill();
     };

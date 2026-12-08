@@ -48,6 +48,7 @@
   --spacing-cursor: 14px;
   --spacing-cursor-hover: 72px;
   --spacing-stage-m: 34vh;
+  --spacing-fall: 72svh;
 }
 
 @theme inline {
