@@ -27,7 +27,7 @@ export function FallingWords() {
         scrollTrigger: { trigger: box.current, start: REVEAL.start, once: true },
       });
     },
-    { scope: box, dependencies: [mobile, reduced] },
+    { scope: box, dependencies: [mobile, reduced], revertOnUpdate: true },
   );
 
   useEffect(() => {

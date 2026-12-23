@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "shots": "next build && node scripts/shoot.mjs http://localhost:3123"
+    "shots": "next build && node scripts/shoot.mjs http://localhost:3123",
+    "check": "node scripts/check.mjs http://localhost:3123",
+    "assets": "node scripts/derive.mjs && node scripts/render.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

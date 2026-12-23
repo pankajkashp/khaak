@@ -1,0 +1,37 @@
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { buildStore } from "./store.js";
+import { buildStill } from "./still.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.shadowMap.enabled = true;
+document.body.append(renderer.domElement);
+let current = null;
+
+async function open(build, w, h, exposure) {
+  const made = await build;
+  renderer.setSize(w, h);
+  renderer.toneMappingExposure = exposure;
+  made.camera.aspect = w / h;
+  made.camera.updateProjectionMatrix();
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(made.scene, made.camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), made.bloom, 0.6, 1));
+  composer.addPass(new OutputPass());
+  current = { ...made, composer };
+}
+
+window.studio = {
+  store: (w, h) => open(buildStore(h > w), w, h, 1.15),
+  still: (cfg, w, h) => open(buildStill(cfg), w, h, 1.05),
+  frame(p) {
+    current.update(p);
+    current.composer.render();
+    return renderer.domElement.toDataURL("image/jpeg", 0.97);
+  },
+};
+window.ready = true;

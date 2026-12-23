@@ -23,6 +23,8 @@ Open http://localhost:3000.
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
+| `npm run check` | Interaction checks and section screenshots: desktop, mobile, reduced motion (run `npm run start -- -p 3123` first) |
+| `npm run assets` | Rebuild derived images, stills and storefront frames from `assets-src/` (needs Google Chrome) |
 | `npm run shots` | Build, then save desktop and mobile screenshots with Playwright |
 
 ## Structure
@@ -43,8 +45,13 @@ lib/
 public/
   fonts/              Panchang, Sentient, Switzer (Fontshare)
   images/shoe/        product cutouts
-  models/             shoe.glb (when ready)
-scripts/shoot.mjs     Playwright screenshots
+  images/             layers, rain, sketch, streets, walked
+  frames/store/       96 storefront frames, desktop and mobile
+scripts/
+  shoot.mjs           Playwright screenshots
+  check.mjs           interaction checks per section
+  derive.mjs          layers, sketch, wet and dry shoes from the master image
+  render.mjs, studio/ offline three.js renderer for the storefront, streets and ribbon images
 reports/              screenshots per phase
 ```
 
@@ -59,16 +66,18 @@ reports/              screenshots per phase
 
 | Phase | Scope | State |
 |---|---|---|
-| 0 | Setup, tokens, fonts, nav, empty sections | Done |
+| 0 | Setup, tokens, fonts, nav | Done |
 | 1 | S0 dust preloader, S2 particle hero | Done |
-| 2 | S1 storefront scrub | Waiting for video |
-| 3 | S3 exploded layers | Waiting for shoe.glb |
-| 4 | S4 colorway takeover | Done (image spin, 3D spin after shoe.glb) |
-| 5 | S9 drop and physics footer | Done |
-| 5b | S5 rain test | Waiting for before/after images |
-| 6 | S6 sketch, S7 streets, S8 ribbon | If time |
-| 7 | Mobile pass, performance, deploy | Last |
+| 2 | S1 storefront scrub | Done with rendered frames, AI video can replace them |
+| 3 | S3 exploded layers | Done with layers cut from the master image, no GLB |
+| 4 | S4 colorway takeover | Done (image spin) |
+| 5 | S5 rain test, S9 drop and physics footer | Done |
+| 6 | S6 sketch lens, S7 jelly grid, S8 ribbon | Done with rendered stills |
+| 7 | Mobile, performance, reduced motion | Done |
+| 7b | Deploy to Vercel | To do |
+
+To use the AI storefront video: export it as numbered WebP files into `public/frames/store/desktop` and `mobile`, then set `count` in `lib/frames.ts`.
 
 ## Credits
 
-Fonts: Panchang, Sentient and Switzer by Indian Type Foundry via Fontshare; Martian Mono and Tiro Devanagari Hindi via Google Fonts. Product imagery is AI-generated for this concept.
+Fonts: Panchang, Sentient and Switzer by Indian Type Foundry via Fontshare; Martian Mono and Tiro Devanagari Hindi via Google Fonts. The shoe images are AI-generated for this concept. The storefront, street and ribbon scenes are 3D renders made from them.

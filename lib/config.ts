@@ -18,10 +18,8 @@ export const PRODUCT = {
 } as const;
 
 export const SPECS = [
-  { label: "Membrane", value: "3-layer waterproof" },
-  { label: "Midsole", value: "28 mm rebound foam" },
-  { label: "Outsole", value: "4 mm siped rubber" },
   { label: "Weight", value: "340 g (UK 8)" },
+  { label: "Price", value: PRODUCT.price },
 ] as const;
 
 export const NAV = {
@@ -125,6 +123,125 @@ export const PARTICLES = {
   jitter: 0.004,
 } as const;
 
+export const STOREFRONT = {
+  scrollScreens: 3.6,
+  scrub: 0.4,
+  coarseStep: 8,
+  parallel: 6,
+  copyOut: 0.22,
+  hintOut: 0.05,
+  fadeFrom: 0.93,
+  hint: "Scroll to walk in",
+  alt: "A small KHAAK store on a flooded street at dusk, rain falling, warm light inside.",
+} as const;
+
+export const LAYERS = {
+  dir: "/images/layers",
+  scrollScreens: 5,
+  scrub: 0.5,
+  explodeEnd: 0.14,
+  collapseStart: 0.88,
+  dim: 0.32,
+  focusSeconds: 0.35,
+  ease: "power3.out",
+  flicker: { charMs: 24, glyphs: "01/-+*" },
+  aspect: 1600 / 793,
+  parts: [
+    { id: "upper", name: "Upper", spec: "Waxed canvas, raw-edge suede", line: "Dust brushes off. Rain runs off.", offset: -0.5, anchor: 0.3, z: 5 },
+    { id: "membrane", name: "Membrane", spec: "3-layer waterproof", line: "Three thin plies. No way in for the flood.", offset: -0.14, anchor: 0.56, z: 4 },
+    { id: "insole", name: "Insole", spec: "Lift-out footbed", line: "Pull it out. Dry it on the balcony.", offset: 0.08, anchor: 0.75, z: 3 },
+    { id: "midsole", name: "Midsole", spec: "28 mm rebound foam", line: "Speckled like the street. Softer than it.", offset: 0.22, anchor: 0.82, z: 2 },
+    { id: "outsole", name: "Outsole", spec: "4 mm siped rubber", line: "Cut to push water out and hold the road.", offset: 0.38, anchor: 0.92, z: 1 },
+  ],
+  alt: "Monsoon 01 taken apart: upper, waterproof membrane, insole, speckled midsole and gum outsole.",
+} as const;
+
+export const RAIN_TEST = {
+  before: { src: "/images/rain/before.webp", label: "Plain canvas", alt: "A plain grey canvas sneaker in a puddle, soaked and dark with water." },
+  after: { src: "/images/rain/after.webp", label: "Khaak", alt: "Monsoon 01 in Haldi in the same puddle, water beading on a dry upper." },
+  width: 1600,
+  height: 1200,
+  start: 50,
+  min: 0,
+  max: 100,
+  step: 5,
+  cursorLabel: "Pour",
+  sliderLabel: "Compare plain canvas with KHAAK in the rain",
+  pourLabel: "Pour water",
+  waterline: 0.58,
+  ripple: { seconds: 1.5, radius: 0.13, squash: 0.28, rings: 3, gap: 0.16, width: 2, spacingPx: 34, limit: 40, pour: 14, pourGapMs: 70 },
+} as const;
+
+export const SKETCH = {
+  src: "/images/sketch/sketch.webp",
+  render: "/images/shoe/haldi.webp",
+  alt: "Ink design sketch of the Monsoon 01 sneaker. The lens shows the finished shoe in turmeric suede.",
+  lens: { desktop: 170, mobile: 92 },
+  start: { x: 0.42, y: 0.55 },
+  keyStep: 0.06,
+  followSeconds: 0.45,
+  ease: "power3.out",
+  cursorLabel: "Look",
+  reveal: "Show the shoe",
+  hide: "Show the sketch",
+  hint: "Move the lens, drag it, or use the arrow keys.",
+} as const;
+
+export const STREETS = {
+  dir: "/images/streets",
+  width: 960,
+  height: 1200,
+  bend: { desktop: 0.05, mobile: 0.02 },
+  skew: 0.005,
+  maxVelocity: 2400,
+  settleSeconds: 0.7,
+  ease: "power3.out",
+  shots: [
+    { id: "city_01", city: "Mumbai", note: "Sea face, dusk", alt: "Haldi pair on a wet road, blurred towers and street lamps behind." },
+    { id: "city_02", city: "Delhi", note: "Old gate, first light", alt: "Mitti pair in front of a blurred stone archway in light rain." },
+    { id: "city_03", city: "Bengaluru", note: "Under the metro", alt: "Haldi pair at an angle in a puddle below a metro viaduct." },
+    { id: "city_04", city: "Kolkata", note: "River bridge, late", alt: "Baarish pair at night with a steel bridge in the distance." },
+    { id: "city_05", city: "Mumbai", note: "Last train home", alt: "Back view of the Haldi pair, KHAAK pressed into the heel." },
+    { id: "city_06", city: "Delhi", note: "Evening downpour", alt: "Close view of the Kaajal pair on wet stone at dusk." },
+    { id: "city_07", city: "Bengaluru", note: "Two for the road", alt: "Mitti and Haldi pairs side by side in the rain." },
+    { id: "city_08", city: "Kolkata", note: "Riverside, noon", alt: "Inner side of the Haldi pair on a flooded riverside path." },
+  ],
+} as const;
+
+export const WALKED = {
+  dir: "/images/walked",
+  size: 720,
+  tilt: -6,
+  wave: 0.09,
+  gap: 1.06,
+  perspective: 3.2,
+  backDim: 0.42,
+  dragDegPerPx: 0.22,
+  friction: 0.94,
+  restVelocity: 0.01,
+  scrollDeg: 150,
+  keySeconds: 0.6,
+  ease: "power3.out",
+  cursorLabel: "Drag",
+  previous: "Previous",
+  next: "Next",
+  region: "Photo ribbon. Use the left and right arrow keys to spin.",
+  shots: [
+    { id: "walked_01", place: "Chai stall", alt: "Haldi pair by a chai stall at night." },
+    { id: "walked_02", place: "Rooftop", alt: "Baarish pair on a wet rooftop, washing on the line." },
+    { id: "walked_03", place: "Metro", alt: "Haldi pair on a metro platform." },
+    { id: "walked_04", place: "Beach", alt: "Mitti pair on wet sand at sunset." },
+    { id: "walked_05", place: "College corridor", alt: "Kaajal pair in an arched corridor." },
+    { id: "walked_06", place: "Sea face", alt: "Heel of the Haldi pair by the sea face at night." },
+    { id: "walked_07", place: "Rooftop, dusk", alt: "Close view of the Haldi pair on a rooftop at dusk." },
+    { id: "walked_08", place: "Second chai", alt: "Kaajal pair by a chai stall at dusk." },
+    { id: "walked_09", place: "Last metro", alt: "Mitti pair on a metro platform at night." },
+    { id: "walked_10", place: "Beach, storm", alt: "Inner side of the Haldi pair on a stormy beach." },
+    { id: "walked_11", place: "Corridor, late", alt: "Baarish pair in an arched corridor at dusk." },
+    { id: "walked_12", place: "Bridge", alt: "Haldi and Baarish pairs near a river bridge at dawn." },
+  ],
+} as const;
+
 export const REVEAL = {
   fromYPercent: 110,
   seconds: 1.1,
@@ -170,8 +287,6 @@ export type SectionDef = {
   headline: string;
   accent: string;
   body: string;
-  assets: readonly string[];
-  release: "v1" | "later";
 };
 
 export const SECTIONS: readonly SectionDef[] = [
@@ -183,8 +298,6 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "BUILT IN DUST.",
     accent: "tested in rain.",
     body: "A small store on a flooded street at dusk. Scroll, and the door opens.",
-    assets: ["A4 storefront frames"],
-    release: "v1",
   },
   {
     id: "hero",
@@ -194,8 +307,6 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "WALK THROUGH",
     accent: "monsoon.",
     body: "A waterproof everyday sneaker for streets that flood. Built in dust. Tested in rain.",
-    assets: ["A2 shoe.glb"],
-    release: "v1",
   },
   {
     id: "layers",
@@ -205,8 +316,6 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "EVERY LAYER,",
     accent: "on show.",
     body: "Upper, membrane, midsole, outsole, insole. Scroll to take it apart.",
-    assets: ["A2 shoe.glb with parts", "or A3 exploded frames"],
-    release: "v1",
   },
   {
     id: "colorways",
@@ -216,8 +325,6 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "ONE SCROLL.",
     accent: "new street.",
     body: "Four colorways. Each one turns the whole street a new colour.",
-    assets: ["A1 four masters"],
-    release: "v1",
   },
   {
     id: "rain-test",
@@ -227,8 +334,6 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "DUST IN.",
     accent: "rain out.",
     body: "Puddles, potholes, perfectly dry. Drag to compare.",
-    assets: ["A5 before.png", "A5 after.png"],
-    release: "v1",
   },
   {
     id: "sketch",
@@ -238,8 +343,6 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "WE DREW IT.",
     accent: "you walk in it.",
     body: "Ink on paper first. Move the lens to see what it became.",
-    assets: ["A6 sketch.png"],
-    release: "later",
   },
   {
     id: "streets",
@@ -248,9 +351,7 @@ export const SECTIONS: readonly SectionDef[] = [
     theme: "dust",
     headline: "FOUR CITIES.",
     accent: "one monsoon.",
-    body: "Mumbai, Delhi, Bengaluru, Kolkata. Shot in the rain.",
-    assets: ["A7 city_01 to city_08"],
-    release: "later",
+    body: "Mumbai, Delhi, Bengaluru, Kolkata. Rendered in the rain.",
   },
   {
     id: "walked",
@@ -260,8 +361,6 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "WALKED IN",
     accent: "khaak.",
     body: "Puddles, rooftops, chai stalls, metro platforms. Drag to spin.",
-    assets: ["A8 walked_01 to walked_12"],
-    release: "later",
   },
   {
     id: "drop",
@@ -271,8 +370,6 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "DROP",
     accent: "01.",
     body: "Monsoon 01 lands before the first rain. Pick your size and join the list.",
-    assets: [],
-    release: "v1",
   },
 ] as const;
 
