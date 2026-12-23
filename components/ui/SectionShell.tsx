@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { SectionDef } from "@/lib/config";
-import { AssetSlot } from "./AssetSlot";
 import { RevealHeading } from "./RevealHeading";
 
 type Props = {
@@ -26,7 +25,6 @@ export function SectionShell({ section, backdrop, aside, stage, children, headin
         <p className="label">
           {section.code} / {section.label}
         </p>
-        {section.release === "later" && <p className="label">If time · v1.1</p>}
       </div>
 
       <div className="relative z-[2] mt-10 grid flex-1 grid-cols-1 content-between gap-10 md:mt-14 md:grid-cols-12 md:gap-x-6">
@@ -46,7 +44,6 @@ export function SectionShell({ section, backdrop, aside, stage, children, headin
         <div className="flex flex-col justify-end gap-6 md:col-span-6 md:col-start-7 md:self-end">
           {stage}
           {aside}
-          {!stage && <AssetSlot assets={section.assets} className="min-h-40 md:min-h-56" />}
         </div>
       </div>
     </section>

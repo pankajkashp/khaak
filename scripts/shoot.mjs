@@ -34,7 +34,7 @@ if (!(await isUp(base))) {
 }
 
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome" });
 try {
   for (const v of views) {
     const page = await browser.newPage({ viewport: v.viewport, isMobile: v.isMobile, hasTouch: v.hasTouch, deviceScaleFactor: v.deviceScaleFactor ?? 1 });

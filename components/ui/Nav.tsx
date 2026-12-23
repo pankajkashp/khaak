@@ -76,12 +76,12 @@ export function Nav() {
           ))}
         </ul>
         <div className="flex items-center gap-6">
-          <a href="#drop" className="label">
+          <a href="#drop" className="label inline-flex min-h-11 items-center">
             Bag ({NAV.cartCount})
           </a>
           <button
             type="button"
-            className="label md:hidden"
+            className="label min-h-11 min-w-11 md:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             onClick={() => setOpen((v) => !v)}

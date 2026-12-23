@@ -30,7 +30,7 @@ export function RevealHeading({ as = "h2", id, headline, accent, className = "" 
         scrollTrigger: { trigger: root.current, start: REVEAL.start, once: true },
       });
     },
-    { scope: root, dependencies: [reduced] },
+    { scope: root, dependencies: [reduced], revertOnUpdate: true },
   );
 
   const words = (text: string) =>

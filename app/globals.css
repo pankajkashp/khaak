@@ -49,6 +49,9 @@
   --spacing-cursor-hover: 72px;
   --spacing-stage-m: 34vh;
   --spacing-fall: 72svh;
+  --spacing-ribbon: 48svh;
+  --spacing-ribbon-card: clamp(200px, 19vw, 320px);
+  --container-lens: min(1180px, 96svh);
 }
 
 @theme inline {
@@ -179,6 +182,30 @@ body {
     overflow: hidden;
     padding-bottom: 0.08em;
     margin-bottom: -0.08em;
+  }
+
+  .scrim {
+    background: linear-gradient(to top, var(--theme-bg), color-mix(in srgb, var(--theme-bg) 72%, transparent) 45%, transparent);
+  }
+
+  .scrim-top {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--theme-bg) 80%, transparent), transparent);
+  }
+
+  .stage-layers {
+    max-width: 78svh;
+  }
+
+  .lens-mask {
+    clip-path: circle(var(--lens) at var(--lx) var(--ly));
+  }
+
+  .lens-ring {
+    left: var(--lx);
+    top: var(--ly);
+    width: calc(var(--lens) * 2);
+    height: calc(var(--lens) * 2);
+    transform: translate(-50%, -50%);
   }
 
   .accent {
