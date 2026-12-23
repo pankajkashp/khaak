@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { BREAKPOINTS, SECTIONS, STOREFRONT, THREE_CONFIG } from "@/lib/config";
 import { FramePlayer, frameUrl, STORE_FRAMES } from "@/lib/frames";
+import { Rain } from "@/lib/rain";
 import { gsap, registerGsap, ScrollTrigger, useMediaQuery, useReducedMotion } from "@/lib/motion";
 import { RevealHeading } from "@/components/ui/RevealHeading";
 
@@ -13,6 +14,7 @@ const headingId = `${section.id}-title`;
 export function S1Storefront() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const drizzle = useRef<HTMLCanvasElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLParagraphElement>(null);
   const veil = useRef<HTMLDivElement>(null);
@@ -21,18 +23,29 @@ export function S1Storefront() {
 
   useEffect(() => {
     const el = canvas.current;
-    if (reduced || !el || !root.current) return;
+    const wet = drizzle.current;
+    if (!el || !wet || !root.current) return;
+    const dpr = Math.min(window.devicePixelRatio, THREE_CONFIG.dpr[1]);
+    const rain = new Rain(wet, dpr, mobile ? STOREFRONT.rain.mobileShare : 1);
+    rain.resize();
+    if (reduced) {
+      const still = new ResizeObserver(() => rain.resize());
+      still.observe(wet);
+      return () => still.disconnect();
+    }
     registerGsap();
     const faded = [copy.current, hint.current, veil.current];
-    const small = window.matchMedia(BREAKPOINTS.mobileQuery).matches;
-    const player = new FramePlayer(small ? STORE_FRAMES.mobile : STORE_FRAMES.desktop, el, Math.min(window.devicePixelRatio, THREE_CONFIG.dpr[1]));
+    const player = new FramePlayer(mobile ? STORE_FRAMES.mobile : STORE_FRAMES.desktop, el, dpr);
     player.resize();
     const state = { p: 0 };
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: STOREFRONT.scrub },
+      scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true },
       defaults: { ease: "none" },
     });
-    tl.to(state, { p: 1, duration: STOREFRONT.fadeFrom, onUpdate: () => player.seek(state.p) }, 0)
+    tl.to(state, { p: 1, duration: STOREFRONT.fadeFrom, onUpdate: () => {
+        player.seek(state.p);
+        rain.progress(state.p);
+      } }, 0)
       .to(hint.current, { autoAlpha: 0, duration: STOREFRONT.hintOut }, 0)
       .to(copy.current, { autoAlpha: 0, yPercent: -20, duration: STOREFRONT.copyOut }, 0)
       .to(veil.current, { autoAlpha: 1, duration: 1 - STOREFRONT.fadeFrom }, STOREFRONT.fadeFrom);
@@ -41,11 +54,18 @@ export function S1Storefront() {
     const start = () => player.load(STOREFRONT.coarseStep, STOREFRONT.parallel);
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
-    const observer = new ResizeObserver(() => player.resize());
+    const observer = new ResizeObserver(() => {
+      player.resize();
+      rain.resize();
+    });
     observer.observe(el);
+    const sight = new IntersectionObserver(([entry]) => rain.show(entry.isIntersecting));
+    sight.observe(root.current);
     return () => {
       window.removeEventListener("load", start);
       observer.disconnect();
+      sight.disconnect();
+      rain.destroy();
       tl.scrollTrigger?.kill();
       tl.kill();
       gsap.set(faded, { clearProps: "all" });
@@ -78,6 +98,7 @@ export function S1Storefront() {
             />
           </picture>
           <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
+          <canvas ref={drizzle} aria-hidden="true" data-rain className="absolute inset-0 size-full text-dust" />
           <div aria-hidden="true" className="scrim-top absolute inset-x-0 top-0 h-40" />
         </div>
 

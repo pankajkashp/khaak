@@ -125,14 +125,26 @@ export const PARTICLES = {
 
 export const STOREFRONT = {
   scrollScreens: 3.6,
-  scrub: 0.4,
-  coarseStep: 8,
+  coarseStep: 16,
   parallel: 6,
+  buffer: { ahead: 12, behind: 5, anchor: 16, decoders: 3, idleMs: 4000, blendSteps: 12, settleMs: 120, settleEase: 0.25, settleSnap: 0.02 },
+  rain: {
+    fadeFrom: 0.46,
+    fadeTo: 0.7,
+    slant: 0.07,
+    layers: [
+      { count: 90, length: 0.035, speed: 0.95, width: 0.8, alpha: 0.2 },
+      { count: 48, length: 0.07, speed: 1.35, width: 1.1, alpha: 0.24 },
+      { count: 14, length: 0.15, speed: 2, width: 1.7, alpha: 0.13 },
+    ],
+    mobileShare: 0.55,
+    splash: { count: 26, top: 0.8, seconds: 0.5, radius: 0.011, squash: 0.3, alpha: 0.4, width: 1 },
+  },
   copyOut: 0.22,
   hintOut: 0.05,
   fadeFrom: 0.93,
   hint: "Scroll to walk in",
-  alt: "A small KHAAK store on a flooded street at dusk, rain falling, warm light inside.",
+  alt: "A KHAAK store glowing at the end of a wet lane at dusk, with a striped awning, a tea stall and people under umbrellas.",
 } as const;
 
 export const LAYERS = {
@@ -297,7 +309,7 @@ export const SECTIONS: readonly SectionDef[] = [
     theme: "kaajal",
     headline: "BUILT IN DUST.",
     accent: "tested in rain.",
-    body: "A small store on a flooded street at dusk. Scroll, and the door opens.",
+    body: "Dusk, a wet lane, one lit store. Scroll, and the doors open.",
   },
   {
     id: "hero",

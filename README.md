@@ -46,7 +46,7 @@ public/
   fonts/              Panchang, Sentient, Switzer (Fontshare)
   images/shoe/        product cutouts
   images/             layers, rain, sketch, streets, walked
-  frames/store/       96 storefront frames, desktop and mobile
+  frames/store/       144 storefront frames, desktop and mobile
 scripts/
   shoot.mjs           Playwright screenshots
   check.mjs           interaction checks per section
@@ -76,7 +76,7 @@ reports/              screenshots per phase
 | 7 | Mobile, performance, reduced motion | Done |
 | 7b | Deploy to Vercel | To do |
 
-To use the AI storefront video: export it as numbered WebP files into `public/frames/store/desktop` and `mobile`, then set `count` in `lib/frames.ts`.
+To use the AI storefront video: export it as numbered WebP files into `public/frames/store/desktop` and `mobile`, then set `count` and the frame sizes in `lib/frames.ts`. The rain is drawn live on top, so export the video without heavy rain streaks.
 
 ## Credits
 

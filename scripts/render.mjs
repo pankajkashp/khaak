@@ -50,11 +50,11 @@ try {
       const dir = preview ? `${preview}/${name}` : `public/frames/store/${name}`;
       await mkdir(dir, { recursive: true });
       const [w, h] = set.size;
-      await page.evaluate(([a, b]) => window.studio.store(a, b), [w * 1.5, h * 1.5]);
+      await page.evaluate(([a, b, n]) => window.studio.store(a, b, n), [w, h, STORE.samples]);
       let total = 0;
       const count = preview ? 6 : STORE.count;
       for (let i = 0; i < count; i++) {
-        const info = await sharp(await shoot(i / (count - 1))).resize(w, h).webp({ quality: set.quality, effort: 5 }).toFile(`${dir}/${String(i + 1).padStart(4, "0")}.webp`);
+        const info = await sharp(await shoot(i / (count - 1))).webp({ quality: set.quality, effort: 5 }).toFile(`${dir}/${String(i + 1).padStart(4, "0")}.webp`);
         total += info.size;
       }
       console.log(name, count, "frames", (total / 1048576).toFixed(2), "MB");

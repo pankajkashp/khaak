@@ -1,3 +1,5 @@
+import { STOREFRONT } from "./config";
+
 export type FrameSet = {
   dir: string;
   count: number;
@@ -8,8 +10,8 @@ export type FrameSet = {
 };
 
 export const STORE_FRAMES = {
-  desktop: { dir: "/frames/store/desktop", count: 96, pad: 4, ext: "webp", width: 1440, height: 810 },
-  mobile: { dir: "/frames/store/mobile", count: 96, pad: 4, ext: "webp", width: 608, height: 1080 },
+  desktop: { dir: "/frames/store/desktop", count: 144, pad: 4, ext: "webp", width: 1600, height: 900 },
+  mobile: { dir: "/frames/store/mobile", count: 144, pad: 4, ext: "webp", width: 720, height: 1280 },
 } as const satisfies Record<string, FrameSet>;
 
 export function frameUrl(set: FrameSet, index: number) {
@@ -25,35 +27,53 @@ export function loadOrder(count: number, coarse: number) {
 }
 
 export class FramePlayer {
-  private images: (HTMLImageElement | undefined)[];
-  private cancelled = false;
-  private wanted = 0;
-  private drawn = -1;
+  private blobs: (Blob | undefined)[];
+  private bitmaps = new Map<number, ImageBitmap>();
+  private decoding = new Set<number>();
+  private abort = new AbortController();
+  private ctx: CanvasRenderingContext2D | null;
+  private position = 0;
+  private direction = 1;
+  private painted = "";
+  private timer = 0;
+  private idle = 0;
+  private raf = 0;
+  private stir = () => {};
+  private stirred = new Promise<void>((resolve) => {
+    this.stir = resolve;
+  });
 
   constructor(
     private set: FrameSet,
     private canvas: HTMLCanvasElement,
     private dpr: number,
   ) {
-    this.images = new Array(set.count);
+    this.blobs = new Array(set.count);
+    this.ctx = canvas.getContext("2d", { alpha: true });
   }
 
   async load(coarse: number, parallel: number) {
-    const queue = loadOrder(this.set.count, coarse);
+    const order = loadOrder(this.set.count, coarse);
+    const first = Math.ceil(this.set.count / coarse);
+    this.idle = window.setTimeout(this.stir, STOREFRONT.buffer.idleMs);
+    await this.pull(order.slice(0, first), parallel);
+    await this.stirred;
+    await this.pull(order.slice(first), parallel);
+  }
+
+  private async pull(queue: number[], parallel: number) {
+    const { signal } = this.abort;
     const worker = async () => {
-      while (queue.length && !this.cancelled) {
+      while (queue.length && !signal.aborted) {
         const index = queue.shift()!;
-        const image = new Image();
-        image.decoding = "async";
-        image.src = frameUrl(this.set, index);
         try {
-          await image.decode();
+          const response = await fetch(frameUrl(this.set, index), { signal });
+          if (!response.ok) continue;
+          this.blobs[index] = await response.blob();
         } catch {
           continue;
         }
-        if (this.cancelled) return;
-        this.images[index] = image;
-        if (Math.abs(index - this.wanted) < Math.abs(this.drawn - this.wanted) || this.drawn < 0) this.draw(this.wanted);
+        this.fill();
       }
     };
     await Promise.all(Array.from({ length: parallel }, worker));
@@ -63,38 +83,116 @@ export class FramePlayer {
     const { clientWidth, clientHeight } = this.canvas;
     this.canvas.width = Math.round(clientWidth * this.dpr);
     this.canvas.height = Math.round(clientHeight * this.dpr);
-    this.drawn = -1;
-    this.draw(this.wanted);
+    this.painted = "";
+    this.draw();
   }
 
   seek(progress: number) {
-    this.wanted = Math.round(Math.min(1, Math.max(0, progress)) * (this.set.count - 1));
-    this.draw(this.wanted);
+    const next = Math.min(1, Math.max(0, progress)) * (this.set.count - 1);
+    if (next !== this.position) {
+      this.direction = Math.sign(next - this.position);
+      this.stir();
+    }
+    this.position = next;
+    cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.timer);
+    this.timer = window.setTimeout(this.settle, STOREFRONT.buffer.settleMs);
+    this.fill();
+    this.draw();
   }
 
   destroy() {
-    this.cancelled = true;
-    this.images = [];
+    this.abort.abort();
+    this.stir();
+    window.clearTimeout(this.idle);
+    cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.timer);
+    this.bitmaps.forEach((b) => b.close());
+    this.bitmaps.clear();
+    this.blobs = [];
+  }
+
+  private settle = () => {
+    const gap = Math.round(this.position) - this.position;
+    if (Math.abs(gap) < STOREFRONT.buffer.settleSnap) {
+      this.position += gap;
+      this.draw();
+      return;
+    }
+    this.position += gap * STOREFRONT.buffer.settleEase;
+    this.draw();
+    this.raf = requestAnimationFrame(this.settle);
+  };
+
+  private wanted() {
+    const { ahead, behind, anchor } = STOREFRONT.buffer;
+    const here = Math.floor(this.position);
+    const list: number[] = [];
+    for (let d = 0; d <= ahead; d++) {
+      list.push(here + d * this.direction);
+      if (d <= behind) list.push(here - d * this.direction);
+    }
+    for (let i = 0; i < this.set.count; i += anchor) list.push(i);
+    return [...new Set(list)].filter((i) => i >= 0 && i < this.set.count);
+  }
+
+  private fill() {
+    const wanted = this.wanted();
+    const keep = new Set(wanted);
+    this.bitmaps.forEach((bitmap, i) => {
+      if (keep.has(i)) return;
+      bitmap.close();
+      this.bitmaps.delete(i);
+    });
+    for (const i of wanted) {
+      if (this.decoding.size >= STOREFRONT.buffer.decoders) return;
+      const blob = this.blobs[i];
+      if (!blob || this.bitmaps.has(i) || this.decoding.has(i)) continue;
+      this.decoding.add(i);
+      createImageBitmap(blob)
+        .then((bitmap) => {
+          if (this.abort.signal.aborted) return bitmap.close();
+          this.bitmaps.set(i, bitmap);
+          this.draw();
+        })
+        .catch(() => {
+          this.blobs[i] = undefined;
+        })
+        .finally(() => {
+          this.decoding.delete(i);
+          if (!this.abort.signal.aborted) this.fill();
+        });
+    }
   }
 
   private nearest(index: number) {
-    for (let d = 0; d < this.set.count; d++) {
-      if (this.images[index - d]) return index - d;
-      if (this.images[index + d]) return index + d;
-    }
-    return -1;
+    let best = -1;
+    for (const i of this.bitmaps.keys()) if (best < 0 || Math.abs(i - index) < Math.abs(best - index)) best = i;
+    return best;
   }
 
-  private draw(index: number) {
-    const found = this.nearest(index);
-    const image = this.images[found];
-    const ctx = this.canvas.getContext("2d");
-    if (!image || !ctx || found === this.drawn) return;
+  private paint(bitmap: ImageBitmap, alpha: number) {
     const { width, height } = this.canvas;
-    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-    const w = image.naturalWidth * scale;
-    const h = image.naturalHeight * scale;
-    ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
-    this.drawn = found;
+    const scale = Math.max(width / bitmap.width, height / bitmap.height);
+    const w = bitmap.width * scale;
+    const h = bitmap.height * scale;
+    this.ctx!.globalAlpha = alpha;
+    this.ctx!.drawImage(bitmap, (width - w) / 2, (height - h) / 2, w, h);
+  }
+
+  private draw() {
+    if (!this.ctx) return;
+    const base = Math.floor(this.position);
+    const blend = this.position - base;
+    const from = this.bitmaps.get(base);
+    const to = this.bitmaps.get(base + 1);
+    const steps = STOREFRONT.buffer.blendSteps;
+    const mix = from && to ? Math.round(blend * steps) / steps : 0;
+    const only = from ? base : this.nearest(this.position);
+    const key = `${only}:${mix}`;
+    if (only < 0 || key === this.painted) return;
+    this.paint(this.bitmaps.get(only)!, 1);
+    if (mix && to) this.paint(to, mix);
+    this.painted = key;
   }
 }

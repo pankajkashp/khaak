@@ -1,8 +1,9 @@
 export const STORE = {
-  count: 96,
+  count: 144,
+  samples: 64,
   sets: {
-    desktop: { size: [1440, 810], quality: 62 },
-    mobile: { size: [608, 1080], quality: 58 },
+    desktop: { size: [1600, 900], quality: 64 },
+    mobile: { size: [720, 1280], quality: 52 },
   },
 };
 

@@ -22,28 +22,6 @@ export function canvasTexture(w, h, draw, srgb = true) {
   return t;
 }
 
-export function plaster(color, rand, stains = 40) {
-  return canvasTexture(1024, 1024, (g, w, h) => {
-    g.fillStyle = color;
-    g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 9000; i++) {
-      g.fillStyle = rand() > 0.5 ? "rgba(20,19,17,.05)" : "rgba(232,223,208,.05)";
-      const r = 1 + rand() * 7;
-      g.fillRect(rand() * w, rand() * h, r, r * rand());
-    }
-    for (let i = 0; i < stains; i++) {
-      const x = rand() * w;
-      const y = rand() * h * 0.6;
-      const len = 80 + rand() * 420;
-      const grad = g.createLinearGradient(0, y, 0, y + len);
-      grad.addColorStop(0, "rgba(20,19,17,.32)");
-      grad.addColorStop(1, "rgba(20,19,17,0)");
-      g.fillStyle = grad;
-      g.fillRect(x, y, 4 + rand() * 34, len);
-    }
-  });
-}
-
 const groundShader = {
   name: "WetGround",
   uniforms: {

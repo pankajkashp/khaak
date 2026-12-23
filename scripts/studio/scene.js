@@ -4,6 +4,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { buildStore } from "./store.js";
+import { progressive } from "./progressive.js";
 import { buildStill } from "./still.js";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -14,6 +15,7 @@ let current = null;
 
 async function open(build, w, h, exposure) {
   const made = await build;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.setSize(w, h);
   renderer.toneMappingExposure = exposure;
   made.camera.aspect = w / h;
@@ -25,12 +27,24 @@ async function open(build, w, h, exposure) {
   current = { ...made, composer };
 }
 
+async function openStore(w, h, samples) {
+  const made = await buildStore(h > w);
+  renderer.setSize(w, h);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  made.camera.aspect = w / h;
+  current = { render: progressive(renderer, made, w, h, samples) };
+}
+
 window.studio = {
-  store: (w, h) => open(buildStore(h > w), w, h, 1.15),
+  store: openStore,
   still: (cfg, w, h) => open(buildStill(cfg), w, h, 1.05),
   frame(p) {
-    current.update(p);
-    current.composer.render();
+    if (current.render) current.render(p);
+    else {
+      current.update(p);
+      current.composer.render();
+    }
     return renderer.domElement.toDataURL("image/jpeg", 0.97);
   },
 };

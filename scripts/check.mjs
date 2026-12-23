@@ -36,7 +36,7 @@ async function run(view, part) {
 
   if (part === "top") {
   if (view !== "reduced") {
-    const read = () => page.locator("#storefront canvas").evaluate((c) => Array.from(c.getContext("2d").getImageData(c.width / 2 - 20, c.height / 2 - 20, 40, 40).data).reduce((a, b) => a + b, 0));
+    const read = () => page.locator("#storefront canvas:not([data-rain])").evaluate((c) => Array.from(c.getContext("2d").getImageData(c.width / 2 - 20, c.height / 2 - 20, 40, 40).data).reduce((a, b) => a + b, 0));
     const seen = [];
     for (const [name, p] of [["s1-start", 0], ["s1-door", 0.5], ["s1-plinth", 0.9]]) {
       await pinned("#storefront", p);
@@ -44,6 +44,11 @@ async function run(view, part) {
       await shot(name);
     }
     test(view, "S1 frames change on scroll", new Set(seen).size === 3 && seen.every(Boolean), seen.join());
+    await pinned("#storefront", 0.02);
+    const drops = () => page.locator("#storefront [data-rain]").evaluate((c) => c.toDataURL().length + c.toDataURL().slice(-4000));
+    const early = await drops();
+    await page.waitForTimeout(300);
+    test(view, "S1 rain keeps falling at rest", early !== (await drops()));
   } else await shot("s1");
 
   await go(await top("#hero"), 1500);
