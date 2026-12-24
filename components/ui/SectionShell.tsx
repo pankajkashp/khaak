@@ -18,7 +18,7 @@ export function SectionShell({ section, backdrop, aside, stage, children, headin
       id={section.id}
       data-theme={section.theme}
       aria-labelledby={headingId}
-      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-bg px-gutter pb-12 pt-section-top text-fg md:pb-16"
+      className="relative isolate flex flex-col md:min-h-svh overflow-hidden bg-bg px-gutter pb-12 pt-section-top text-fg md:pb-16"
     >
       {backdrop}
       <div className="relative z-[2] flex items-baseline justify-between gap-6 border-b border-line pb-4">

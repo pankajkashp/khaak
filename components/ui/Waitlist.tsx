@@ -43,7 +43,7 @@ export function Waitlist() {
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
           <fieldset aria-describedby={errors.size ? `${id}-size-err` : undefined} className="flex flex-col gap-3">
             <legend className="label mb-3">{DROP.copy.sizes}</legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-6 gap-2 md:flex md:flex-wrap">
               {PRODUCT.sizes.map((s, i) => (
                 <div key={s}>
                   <input
@@ -58,7 +58,7 @@ export function Waitlist() {
                   />
                   <label
                     htmlFor={`${id}-size-${s}`}
-                    className="grid size-11 place-items-center border border-line font-mono text-button transition-colors peer-checked:border-fg peer-checked:bg-fg peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-current"
+                    className="grid h-12 place-items-center border border-line font-mono text-button transition-colors peer-checked:border-fg peer-checked:bg-fg peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-current md:size-11"
                   >
                     {s}
                   </label>
@@ -96,7 +96,7 @@ export function Waitlist() {
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
-            <button type="submit" className={buttonClass()}>
+            <button type="submit" className={`${buttonClass()} w-full md:w-auto`}>
               {DROP.copy.submit}
             </button>
             <p id={`${id}-note`} className="label">

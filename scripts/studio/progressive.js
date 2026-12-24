@@ -17,7 +17,7 @@ export function halton(index, base) {
   return r;
 }
 
-export function progressive(renderer, made, w, h, samples) {
+export function progressive(renderer, made, w, h, samples, cut = false) {
   const shot = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
   const sum = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
   const add = new FullScreenQuad(
@@ -25,7 +25,7 @@ export function progressive(renderer, made, w, h, samples) {
       uniforms: { tShot: { value: shot.texture }, weight: { value: 1 / samples } },
       vertexShader,
       fragmentShader: `varying vec2 vUv; uniform sampler2D tShot; uniform float weight;
-        void main() { gl_FragColor = vec4(min(texture2D(tShot, vUv).rgb, vec3(14.)) * weight, 1.); }`,
+        void main() { gl_FragColor = vec4(min(texture2D(tShot, vUv).rgb, vec3(14.)) * weight, texture2D(tShot, vUv).a * weight); }`,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false,
     }),
   );
@@ -33,10 +33,10 @@ export function progressive(renderer, made, w, h, samples) {
   composer.setPixelRatio(1);
   const source = new ShaderPass(new THREE.ShaderMaterial({
     uniforms: { tSum: { value: sum.texture } }, vertexShader,
-    fragmentShader: `varying vec2 vUv; uniform sampler2D tSum; void main() { gl_FragColor = vec4(texture2D(tSum, vUv).rgb, 1.); }`,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tSum; void main() { vec4 c = texture2D(tSum, vUv); gl_FragColor = vec4(${cut ? "c.rgb / max(c.a, .002)" : "c.rgb"}, 1.); }`,
   }));
   composer.addPass(source);
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), made.bloom, 0.75, 0.9));
+  if (!cut) composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), made.bloom, 0.75, 0.9));
   composer.addPass(new ShaderPass(new THREE.ShaderMaterial({
     uniforms: { tDiffuse: { value: null } }, vertexShader,
     fragmentShader: `varying vec2 vUv; uniform sampler2D tDiffuse;
@@ -46,7 +46,7 @@ export function progressive(renderer, made, w, h, samples) {
         c = mix(vec3(l), c, ${made.saturation.toFixed(2)});
         c += vec3(.0, .0035, .006) * (1. - smoothstep(0., .2, l));
         vec2 q = vUv - .5;
-        c *= 1. - dot(q, q) * .55;
+        c *= 1. - dot(q, q) * ${(made.vignette ?? 0.55).toFixed(2)};
         gl_FragColor = vec4(max(c, vec3(0.)), 1.);
       }`,
   })));
@@ -56,7 +56,12 @@ export function progressive(renderer, made, w, h, samples) {
   const right = new THREE.Vector3();
   const up = new THREE.Vector3();
   const home = new THREE.Vector3();
-  return (p) => {
+  const matte = new FullScreenQuad(new THREE.ShaderMaterial({
+    uniforms: { tSum: { value: sum.texture } }, vertexShader,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tSum; void main() { gl_FragColor = vec4(vec3(clamp(texture2D(tSum, vUv).a, 0., 1.)), 1.); }`,
+    toneMapped: false,
+  }));
+  const render = (p) => {
     made.update(p);
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
@@ -66,7 +71,7 @@ export function progressive(renderer, made, w, h, samples) {
     up.setFromMatrixColumn(camera.matrixWorld, 1);
     const { focus, aperture } = made.lens;
     renderer.setRenderTarget(sum);
-    renderer.setClearColor(0x000000, 1);
+    renderer.setClearColor(0x000000, cut ? 0 : 1);
     renderer.clear();
     for (let i = 0; i < samples; i++) {
       const slot = (i * 37) % samples;
@@ -94,4 +99,9 @@ export function progressive(renderer, made, w, h, samples) {
     camera.position.copy(home);
     composer.render();
   };
+  render.matte = () => {
+    renderer.setRenderTarget(null);
+    matte.render(renderer);
+  };
+  return render;
 }

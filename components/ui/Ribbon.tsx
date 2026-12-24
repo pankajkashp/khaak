@@ -19,13 +19,7 @@ export function Ribbon() {
     const el = stage.current;
     const ul = list.current;
     if (!el || !ul) return;
-    if (mobile) {
-      turn.current = (dir) => {
-        const card = ul.children[0] as HTMLElement;
-        ul.scrollBy({ left: dir * card.offsetWidth, behavior: reduced ? "auto" : "smooth" });
-      };
-      return;
-    }
+    if (mobile) return;
     registerGsap();
     const cards = Array.from(ul.children) as HTMLElement[];
     const state = { drag: 0, scroll: 0 };
@@ -131,25 +125,25 @@ export function Ribbon() {
       <div
         ref={stage}
         role="group"
-        tabIndex={0}
-        aria-label={WALKED.region}
+        tabIndex={mobile ? undefined : 0}
+        aria-label={mobile ? undefined : WALKED.region}
         data-cursor={WALKED.cursorLabel}
         onKeyDown={onKey}
-        className="-mx-gutter select-none md:relative md:h-ribbon md:touch-pan-y"
+        className="select-none md:relative md:-mx-gutter md:h-ribbon md:touch-pan-y"
       >
         <ul
           ref={list}
-          className="flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter md:absolute md:inset-0 md:block md:overflow-visible md:px-0 md:transform-3d"
+          className="grid grid-cols-2 gap-x-3 gap-y-6 max-md:landscape:grid-cols-3 md:absolute md:inset-0 md:block md:transform-3d"
         >
-          {shots.map((shot) => (
-            <li key={shot.id} className="w-3/4 shrink-0 snap-start md:absolute md:left-1/2 md:top-1/2 md:w-ribbon-card">
+          {shots.map((shot, i) => (
+            <li key={shot.id} className={`${i < WALKED.calmCount ? "" : "max-md:hidden"} md:absolute md:left-1/2 md:top-1/2 md:w-ribbon-card`}>
               <figure>
                 <Image
                   src={`${WALKED.dir}/${shot.id}.webp`}
                   alt={shot.alt}
                   width={WALKED.size}
                   height={WALKED.size}
-                  sizes="(max-width: 767px) 75vw, 22vw"
+                  sizes="(max-width: 1023px) 50vw, 22vw"
                   draggable={false}
                   className="h-auto w-full"
                 />
@@ -159,7 +153,7 @@ export function Ribbon() {
           ))}
         </ul>
       </div>
-      <div className="flex gap-3">
+      <div className="hidden gap-3 md:flex">
         <button type="button" onClick={() => turn.current(-1)} className="label min-h-11 border border-line px-4">
           {WALKED.previous}
         </button>

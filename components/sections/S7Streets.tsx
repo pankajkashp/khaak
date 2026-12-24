@@ -1,4 +1,5 @@
 import { SECTIONS } from "@/lib/config";
+import { CityWalk } from "@/components/ui/CityWalk";
 import { JellyGrid } from "@/components/ui/JellyGrid";
 import { RevealHeading } from "@/components/ui/RevealHeading";
 
@@ -11,16 +12,19 @@ export function S7Streets() {
       id={section.id}
       data-theme={section.theme}
       aria-labelledby={headingId}
-      className="relative isolate overflow-hidden bg-bg px-gutter pb-28 pt-section-top text-fg"
+      className="relative isolate bg-bg pb-16 pt-section-top text-fg md:pb-28"
     >
-      <p className="label border-b border-line pb-4">
+      <p className="label mx-gutter border-b border-line pb-4">
         {section.code} / {section.label}
       </p>
-      <div className="mb-14 mt-10 flex flex-col gap-6 md:mb-20 md:flex-row md:items-end md:justify-between">
+      <div className="mx-gutter mb-14 mt-10 flex flex-col gap-6 md:mb-20 md:flex-row md:items-end md:justify-between">
         <RevealHeading id={headingId} headline={section.headline} accent={section.accent} className="display text-display-m md:text-display-lg" />
         <p className="max-w-measure">{section.body}</p>
       </div>
-      <JellyGrid />
+      <CityWalk />
+      <div className="hidden overflow-hidden px-gutter pt-32 md:block">
+        <JellyGrid />
+      </div>
     </section>
   );
 }

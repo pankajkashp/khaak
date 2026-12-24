@@ -7,6 +7,7 @@ export const SITE = {
     "KHAAK MONSOON 01 is a waterproof everyday sneaker for Indian streets: dust in summer, flooded roads in the monsoon. A concept brand.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "en_IN",
+  credit: { by: "Developed by", name: "Pankaj", heart: "with love" },
   concept: "KHAAK is a fictional brand. This site is a design concept. Nothing here is for sale.",
 } as const;
 
@@ -29,7 +30,10 @@ export const NAV = {
     { label: "Streets", href: "#streets" },
   ],
   cartCount: 0,
-  solidAfter: "#hero",
+  clearOver: [
+    { id: "storefront", theme: "kaajal", still: true },
+    { id: "city-walk", theme: "kaajal", still: false },
+  ],
   heightPx: 72,
 } as const;
 
@@ -46,8 +50,10 @@ export const THREE_CONFIG = {
 } as const;
 
 export const BREAKPOINTS = {
-  mobileMaxPx: 767,
-  mobileQuery: "(max-width: 767px)",
+  mobileQuery: "(max-width: 1023px)",
+  portraitQuery: "(max-width: 1023px), (max-aspect-ratio: 1/1)",
+  uprightQuery: "(max-aspect-ratio: 1/1)",
+  calmQuery: "(max-width: 1023px), (prefers-reduced-motion: reduce)",
 } as const;
 
 export const PRELOADER = {
@@ -77,6 +83,7 @@ export const PRELOADER = {
 export const PARTICLES = {
   modelUrl: null as string | null,
   imageUrl: "/images/shoe/haldi.webp" as string | null,
+  still: { src: "/images/shoe/dust.webp", width: 900, height: 437 },
   imageAlt: "KHAAK Monsoon 01 sneaker in Haldi: turmeric suede overlays on off-white canvas, speckled sole, gum outsole.",
   image: {
     sampleWidth: 720,
@@ -205,6 +212,7 @@ export const STREETS = {
   height: 1200,
   bend: { desktop: 0.05, mobile: 0.02 },
   skew: 0.005,
+  drift: { desktop: [0.05, -0.09, 0.1, -0.05], mobile: [0.03, -0.05] },
   maxVelocity: 2400,
   settleSeconds: 0.7,
   ease: "power3.out",
@@ -217,6 +225,49 @@ export const STREETS = {
     { id: "city_06", city: "Delhi", note: "Evening downpour", alt: "Close view of the Kaajal pair on wet stone at dusk." },
     { id: "city_07", city: "Bengaluru", note: "Two for the road", alt: "Mitti and Haldi pairs side by side in the rain." },
     { id: "city_08", city: "Kolkata", note: "Riverside, noon", alt: "Inner side of the Haldi pair on a flooded riverside path." },
+  ],
+} as const;
+
+export const WALK = {
+  id: "city-walk",
+  dir: "/images/walk",
+  label: "Jump to a city",
+  hint: "Keep scrolling. The shoe keeps walking.",
+  scrollScreens: 5,
+  opening: "9% 7%",
+  jumpSeconds: 1.8,
+  holds: { start: 0.05, end: 0.07 },
+  strides: { desktop: 2, mobile: 2 },
+  restPhase: 0.08,
+  gait: { stance: 0.62, landing: 0.16, leaving: 0.72, strike: 13, push: 30, lift: 0.3 },
+  pivot: { heel: "84%", toe: "24%" },
+  shadeFade: 1.8,
+  parallax: { scenery: 0.35, near: 0.28, name: 0.62 },
+  plates: { width: 2080, height: 1080 },
+  feet: [
+    { id: "far", offset: 0.5 },
+    { id: "near", offset: 0 },
+  ],
+  splash: { near: 0.02, far: -0.03 },
+  lean: { perPx: 0.00009, max: 0.3, seconds: 0.6 },
+  rain: {
+    fadeFrom: 1,
+    fadeTo: 2,
+    slant: -0.05,
+    sway: 0.35,
+    layers: [
+      { count: 80, length: 0.04, speed: 1, width: 0.8, alpha: 0.24 },
+      { count: 46, length: 0.08, speed: 1.45, width: 1.2, alpha: 0.26 },
+      { count: 16, length: 0.17, speed: 2.1, width: 1.8, alpha: 0.14 },
+    ],
+    mobileShare: 0.55,
+    splash: { count: 34, top: 0.74, seconds: 0.5, radius: 0.012, squash: 0.28, alpha: 0.45, width: 1 },
+  },
+  cities: [
+    { id: "mumbai", name: "Mumbai", devanagari: "मुंबई", shoe: "haldi", note: "Sea face, dusk", size: 13.6, light: 0.94, sole: 0.955, alt: "Mumbai sea face at dusk: towers across the bay, street lamps, a black and yellow taxi on a wet road." },
+    { id: "delhi", name: "Delhi", devanagari: "दिल्ली", shoe: "mitti", note: "Old gate, first light", size: 16.4, light: 0.96, sole: 0.955, alt: "An old red sandstone gate in Delhi at first light, bulbs strung over a wet square, a cyclist under an umbrella." },
+    { id: "bengaluru", name: "Bengaluru", devanagari: "बेंगलुरु", shoe: "baarish", note: "Under the metro", size: 9.4, light: 0.95, sole: 0.955, alt: "A lit metro train crossing a viaduct in Bengaluru, an auto rickshaw waiting on the flooded road." },
+    { id: "kolkata", name: "Kolkata", devanagari: "कोलकाता", shoe: "kaajal", note: "River bridge, late", size: 11.8, light: 1.12, sole: 0.985, alt: "Kolkata at night: a steel bridge lit with bulbs, a red and cream tram and a yellow taxi in the rain." },
   ],
 } as const;
 
@@ -234,6 +285,7 @@ export const WALKED = {
   scrollDeg: 150,
   keySeconds: 0.6,
   ease: "power3.out",
+  calmCount: 6,
   cursorLabel: "Drag",
   previous: "Previous",
   next: "Next",
@@ -299,6 +351,7 @@ export type SectionDef = {
   headline: string;
   accent: string;
   body: string;
+  calm?: { headline?: string; body?: string };
 };
 
 export const SECTIONS: readonly SectionDef[] = [
@@ -310,6 +363,7 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "BUILT IN DUST.",
     accent: "tested in rain.",
     body: "Dusk, a wet lane, one lit store. Scroll, and the doors open.",
+    calm: { body: "Dusk, a wet lane, one lit store. Come in out of the rain." },
   },
   {
     id: "hero",
@@ -328,6 +382,7 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "EVERY LAYER,",
     accent: "on show.",
     body: "Upper, membrane, midsole, outsole, insole. Scroll to take it apart.",
+    calm: { body: "Five layers between you and the flood. Tap one to single it out." },
   },
   {
     id: "colorways",
@@ -337,6 +392,7 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "ONE SCROLL.",
     accent: "new street.",
     body: "Four colorways. Each one turns the whole street a new colour.",
+    calm: { headline: "ONE TAP." },
   },
   {
     id: "rain-test",
@@ -355,6 +411,7 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "WE DREW IT.",
     accent: "you walk in it.",
     body: "Ink on paper first. Move the lens to see what it became.",
+    calm: { body: "Ink on paper first. Drag across it to see what it became." },
   },
   {
     id: "streets",
@@ -373,6 +430,7 @@ export const SECTIONS: readonly SectionDef[] = [
     headline: "WALKED IN",
     accent: "khaak.",
     body: "Puddles, rooftops, chai stalls, metro platforms. Drag to spin.",
+    calm: { body: "Puddles, rooftops, chai stalls, metro platforms." },
   },
   {
     id: "drop",

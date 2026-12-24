@@ -22,6 +22,9 @@ export function JellyGrid() {
       const half = el.clientWidth / 2;
       centers = tiles.map((t) => (t.offsetLeft + t.offsetWidth / 2 - half) / half);
     };
+    const drift = mobile ? STREETS.drift.mobile : STREETS.drift.desktop;
+    const glide = (progress: number) =>
+      tiles.forEach((tile, i) => (tile.style.translate = `0 ${(0.5 - progress) * drift[i % drift.length] * window.innerHeight}px`));
     const state = { v: 0 };
     const paint = () => {
       tiles.forEach((tile, i) => {
@@ -36,7 +39,10 @@ export function JellyGrid() {
       trigger: el,
       start: "top bottom",
       end: "bottom top",
-      onUpdate: (self) => settle(clamp(self.getVelocity())),
+      onUpdate: (self) => {
+        settle(clamp(self.getVelocity()));
+        glide(self.progress);
+      },
       onToggle: (self) => !self.isActive && settle(0),
     });
     const onEnd = () => settle(0);
@@ -49,12 +55,15 @@ export function JellyGrid() {
       ScrollTrigger.removeEventListener("scrollEnd", onEnd);
       observer.disconnect();
       gsap.killTweensOf(state);
-      tiles.forEach((t) => (t.style.transform = ""));
+      tiles.forEach((t) => {
+        t.style.transform = "";
+        t.style.translate = "";
+      });
     };
   }, [reduced, mobile]);
 
   return (
-    <ul ref={grid} className="relative grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
+    <ul ref={grid} className="relative grid grid-cols-2 gap-3 max-md:landscape:grid-cols-4 md:grid-cols-4 md:gap-6">
       {STREETS.shots.map((shot, i) => (
         <li key={shot.id} className={`will-change-transform ${i % 2 ? "mt-10 md:mt-20" : ""}`}>
           <figure>
@@ -63,7 +72,7 @@ export function JellyGrid() {
               alt={shot.alt}
               width={STREETS.width}
               height={STREETS.height}
-              sizes="(max-width: 767px) 50vw, 25vw"
+              sizes="(max-width: 1023px) 50vw, 25vw"
               className="h-auto w-full"
             />
             <figcaption className="label mt-3 flex flex-col justify-between md:flex-row md:gap-4">

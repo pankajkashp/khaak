@@ -11,7 +11,7 @@ export function S5RainTest() {
       id={section.id}
       data-theme={section.theme}
       aria-labelledby={headingId}
-      className="relative isolate flex min-h-svh flex-col bg-bg px-gutter pb-16 pt-section-top text-fg"
+      className="relative isolate flex flex-col md:min-h-svh bg-bg px-gutter pb-16 pt-section-top text-fg"
     >
       <div className="border-b border-line pb-4">
         <p className="label">

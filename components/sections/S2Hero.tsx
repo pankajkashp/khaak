@@ -13,11 +13,11 @@ export function S2Hero() {
       id={section.id}
       data-theme={section.theme}
       aria-labelledby={headingId}
-      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-bg px-gutter pb-10 pt-section-top text-fg"
+      className="relative isolate flex flex-col md:min-h-svh overflow-hidden bg-bg px-gutter pb-10 pt-section-top text-fg"
     >
       <p
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-[0.18em] right-0 z-0 select-none font-deva text-backdrop leading-none text-word"
+        className="pointer-events-none absolute -bottom-[0.18em] right-0 z-0 hidden select-none md:block font-deva text-backdrop leading-none text-word"
       >
         {BACKDROP_WORD}
       </p>
@@ -29,20 +29,20 @@ export function S2Hero() {
         <p className="label hidden md:block">{PRODUCT.promise}</p>
       </div>
 
-      <div className="relative mt-8 flex flex-1 flex-col gap-8 md:mt-12 md:grid md:grid-cols-12 md:grid-rows-[auto_1fr_auto] md:gap-x-6 md:gap-y-0">
+      <div className="relative mt-8 flex flex-1 flex-col gap-6 md:mt-12 md:grid md:grid-cols-12 md:grid-rows-[auto_1fr_auto] md:gap-x-6 md:gap-y-0">
         <RevealHeading
           as="h1"
           id={headingId}
           headline={section.headline}
           accent={section.accent}
-          className="display relative z-[2] text-display-m md:col-span-9 md:col-start-1 md:row-start-1 md:text-display-lg"
+          className="display relative z-[2] text-display-m md:col-span-10 md:col-start-1 md:row-start-1 md:text-display-lg"
         />
 
-        <HeroStage className="h-stage-m w-full md:col-span-8 md:col-start-5 md:row-span-3 md:row-start-1 md:h-auto md:min-h-stage" />
+        <HeroStage className="w-full md:col-span-8 md:col-start-5 md:row-span-3 md:row-start-1 md:h-auto md:min-h-stage" />
 
         <div className="relative z-[2] flex flex-col gap-6 md:col-span-4 md:col-start-1 md:row-start-3 md:self-end">
           <p className="max-w-measure">{section.body}</p>
-          <div className="flex flex-wrap gap-4">
+          <div className="grid gap-3 text-center md:flex md:flex-wrap md:gap-4">
             <Button href="#drop">Join Drop 01</Button>
             <Button href="#layers" variant="secondary">
               See the layers
@@ -50,18 +50,16 @@ export function S2Hero() {
           </div>
         </div>
 
-        <div className="relative z-[2] flex items-end justify-between gap-6 md:col-span-6 md:col-start-7 md:row-start-3 md:self-end">
-          <p className="label">
-            <span className="hidden md:inline">{PARTICLES.count.desktop.toLocaleString("en-IN")}</span>
-            <span className="md:hidden">{PARTICLES.count.mobile.toLocaleString("en-IN")}</span> points of dust.
+        <div className="relative z-[2] flex items-end justify-between gap-6 border-t border-line pt-4 md:border-t-0 md:pt-0 md:col-span-6 md:col-start-7 md:row-start-3 md:self-end">
+          <p className="label hidden rich:block">
+            {PARTICLES.count.desktop.toLocaleString("en-IN")} points of dust.
             <br />
             Move through it.
           </p>
-          <GustButton />
-          <p className="label text-right">
-            {PRODUCT.name} / Haldi
-            <br />
-            {PRODUCT.price}
+          <GustButton className="hidden self-start rich:block" />
+          <p className="label flex w-full justify-between md:block md:w-auto md:text-right">
+            <span className="md:block">{PRODUCT.name} / Haldi</span>
+            <span className="md:block">{PRODUCT.price}</span>
           </p>
         </div>
       </div>
