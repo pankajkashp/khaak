@@ -7,6 +7,15 @@ export const STORE = {
   },
 };
 
+export const WALK = {
+  ids: ["mumbai", "delhi", "bengaluru", "kolkata"],
+  samples: 96,
+  sets: {
+    desktop: { size: [2080, 1080], quality: 74 },
+    mobile: { size: [900, 1600], quality: 68 },
+  },
+};
+
 const rainBase = { size: [1600, 1200], place: "kolkata", mood: "storm", seed: 21, camera: [0, 0.42, 3.1], look: [0, 0.2, 0], fov: 27, puddle: 0.2, rain: 1500, quality: 80 };
 
 export const RAIN = [

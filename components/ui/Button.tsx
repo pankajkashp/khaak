@@ -6,7 +6,7 @@ type Props = {
   variant?: "primary" | "secondary";
 };
 
-const base = "display inline-flex min-h-11 items-center px-7 py-4 text-button tracking-label";
+const base = "display inline-flex min-h-13 items-center justify-center px-4 md:min-h-11 md:px-7 py-4 text-button tracking-label";
 
 const variants = {
   primary: "bg-cta text-cta-fg",
