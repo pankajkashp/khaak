@@ -52,7 +52,7 @@ export function S2Hero() {
 
         <div className="relative z-[2] flex items-end justify-between gap-6 border-t border-line pt-4 md:border-t-0 md:pt-0 md:col-span-6 md:col-start-7 md:row-start-3 md:self-end">
           <p className="label hidden rich:block">
-            {PARTICLES.count.desktop.toLocaleString("en-IN")} points of dust.
+            {PARTICLES.count.toLocaleString("en-IN")} points of dust.
             <br />
             Move through it.
           </p>

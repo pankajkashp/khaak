@@ -21,7 +21,7 @@ export function Countdown() {
         Drops <time dateTime={DROP.date}>{DROP.dateLabel}</time>
       </p>
       <div role="timer" aria-label={DROP.copy.countdown}>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-4 md:flex md:gap-x-[2.6vw]">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-4 md:flex md:gap-x-[1.4vw]">
           {DROP.units.map((unit) => (
             <div key={unit.label} className="flex flex-col-reverse gap-1">
               <dt className="label">{unit.label}</dt>

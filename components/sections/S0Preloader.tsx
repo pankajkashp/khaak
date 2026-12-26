@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BREAKPOINTS, PRELOADER, PRODUCT, SITE, THREE_CONFIG } from "@/lib/config";
+import { PRELOADER, PRODUCT, SITE, THREE_CONFIG } from "@/lib/config";
 import { gsap, registerGsap, useGSAP, useCalm } from "@/lib/motion";
 import { useLenis } from "@/components/ui/SmoothScroll";
 
@@ -19,14 +19,14 @@ type Dust = {
   count: number;
 };
 
-function sampleWord(word: string, family: string, width: number, height: number, mobile: boolean): Dust {
+function sampleWord(word: string, family: string, width: number, height: number): Dust {
   const cfg = PRELOADER.dust;
   const off = document.createElement("canvas");
   const ctx = off.getContext("2d", { willReadFrequently: true });
-  const count = mobile ? cfg.mobile : cfg.desktop;
+  const count = cfg.count;
   const empty = { sx: new Float32Array(0), sy: new Float32Array(0), tx: new Float32Array(0), ty: new Float32Array(0), delay: new Float32Array(0), gust: new Float32Array(0), count: 0 };
   if (!ctx) return empty;
-  const target = width * (mobile ? cfg.wordWidth.mobile : cfg.wordWidth.desktop);
+  const target = width * cfg.wordWidth;
   const probe = cfg.probePx;
   ctx.font = `800 ${probe}px ${family}`;
   const size = (probe * target) / ctx.measureText(word).width;
@@ -98,7 +98,6 @@ export function S0Preloader() {
       const styles = getComputedStyle(root.current);
       const color = styles.getPropertyValue("--theme-fg").trim();
       const family = getComputedStyle(document.documentElement).getPropertyValue("--font-panchang").trim();
-      const mobile = window.matchMedia(BREAKPOINTS.mobileQuery).matches;
       const cfg = PRELOADER.dust;
       const state = { gather: 0, exit: 0, value: PRELOADER.from };
       let dust: Dust | null = null;
@@ -142,7 +141,7 @@ export function S0Preloader() {
 
       document.fonts.load(`800 ${cfg.probePx}px ${family}`).finally(() => {
         if (cancelled) return;
-        dust = sampleWord(SITE.name, family, w, h, mobile);
+        dust = sampleWord(SITE.name, family, w, h);
         tl.play();
       });
 

@@ -33,7 +33,7 @@
   --text-h2--line-height: 1;
   --text-word-m: 13vw;
   --text-word-m--line-height: 1;
-  --text-count: clamp(32px, 3.3vw, 48px);
+  --text-count: clamp(30px, 3vw, 44px);
   --text-count--line-height: 1;
   --text-body: 17px;
   --text-body--line-height: 1.55;

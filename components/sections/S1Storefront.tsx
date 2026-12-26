@@ -54,8 +54,10 @@ export function S1Storefront() {
     ScrollTrigger.sort();
 
     const start = () => player.load(STOREFRONT.coarseStep, STOREFRONT.parallel);
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
+    const ready = window.setTimeout(() => {
+      if (document.readyState === "complete") start();
+      else window.addEventListener("load", start, { once: true });
+    });
     const observer = new ResizeObserver(() => {
       player.resize();
       rain.resize();
@@ -64,6 +66,7 @@ export function S1Storefront() {
     const sight = new IntersectionObserver(([entry]) => rain.show(entry.isIntersecting));
     sight.observe(root.current);
     return () => {
+      window.clearTimeout(ready);
       window.removeEventListener("load", start);
       observer.disconnect();
       sight.disconnect();

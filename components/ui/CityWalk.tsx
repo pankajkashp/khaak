@@ -72,7 +72,7 @@ export function CityWalk() {
     const dpr = Math.min(window.devicePixelRatio, THREE_CONFIG.dpr[1]);
     const rain = new Rain(drizzle.current, dpr, portrait ? WALK.rain.mobileShare : 1, WALK.rain);
     const rings = new Ripples(water.current, getComputedStyle(water.current).color, dpr);
-    const strides = portrait ? WALK.strides.mobile : WALK.strides.desktop;
+    const { strides } = WALK;
     const beat = (x: number, i: number) => x * strides + WALK.restPhase + feet[i].offset;
     const box = { width: 1, height: 1, reach: 0, ground: 0 };
     let landed: number[] | null = null;

@@ -11,8 +11,6 @@ const MOODS = {
   kolkata: { seed: 79, sky: ["#0a1a24", "#12303e", "#1f4a5a", "#47717a"], fog: "#17394a", density: 0.018, dome: ["#6fa6bc", 1.5], hemi: ["#4f8194", "#1a1614", 0.6], rim: ["#ffb566", 0.8] },
 };
 
-export const CITY_IDS = Object.keys(MOODS);
-
 export async function buildCity(id, portrait) {
   const mood = MOODS[id];
   const rand = seeded(mood.seed);
