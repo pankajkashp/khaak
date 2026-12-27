@@ -71,14 +71,14 @@ export function SketchLens() {
           <circle cx="1390" cy="410" r="212" />
           <path d="M40 785H1530M40 773V797M1530 773V797" />
         </svg>
-        <Image src={SKETCH.src} alt="" fill sizes="(max-width: 767px) 100vw, 90vw" draggable={false} className="object-contain" />
+        <Image src={SKETCH.src} alt="" fill sizes="(max-width: 1023px) 100vw, 90vw" draggable={false} className="object-contain" />
         <div className={`absolute inset-0 bg-bg ${all ? "" : "lens-mask"}`}>
-          <Image src={SKETCH.render} alt="" fill sizes="(max-width: 767px) 100vw, 90vw" draggable={false} className="object-contain" />
+          <Image src={SKETCH.render} alt="" fill sizes="(max-width: 1023px) 100vw, 90vw" draggable={false} className="object-contain" />
         </div>
         {!all && <div aria-hidden="true" className="lens-ring pointer-events-none absolute rounded-full border border-fg" />}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="label">{SKETCH.hint}</p>
+        <p className="label hidden md:block">{SKETCH.hint}</p>
         <button type="button" aria-pressed={all} onClick={() => setAll((v) => !v)} className="label min-h-11 border border-line px-4">
           {all ? SKETCH.hide : SKETCH.reveal}
         </button>

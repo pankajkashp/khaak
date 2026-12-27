@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BREAKPOINTS, PRELOADER, PRODUCT, SITE, THREE_CONFIG } from "@/lib/config";
-import { gsap, registerGsap, useGSAP, useReducedMotion } from "@/lib/motion";
+import { PRELOADER, PRODUCT, SITE, THREE_CONFIG } from "@/lib/config";
+import { gsap, registerGsap, useGSAP, useCalm } from "@/lib/motion";
 import { useLenis } from "@/components/ui/SmoothScroll";
 
 const pad = (n: number) => String(Math.round(n)).padStart(PRELOADER.digits, "0");
@@ -19,14 +19,14 @@ type Dust = {
   count: number;
 };
 
-function sampleWord(word: string, family: string, width: number, height: number, mobile: boolean): Dust {
+function sampleWord(word: string, family: string, width: number, height: number): Dust {
   const cfg = PRELOADER.dust;
   const off = document.createElement("canvas");
   const ctx = off.getContext("2d", { willReadFrequently: true });
-  const count = mobile ? cfg.mobile : cfg.desktop;
+  const count = cfg.count;
   const empty = { sx: new Float32Array(0), sy: new Float32Array(0), tx: new Float32Array(0), ty: new Float32Array(0), delay: new Float32Array(0), gust: new Float32Array(0), count: 0 };
   if (!ctx) return empty;
-  const target = width * (mobile ? cfg.wordWidth.mobile : cfg.wordWidth.desktop);
+  const target = width * cfg.wordWidth;
   const probe = cfg.probePx;
   ctx.font = `800 ${probe}px ${family}`;
   const size = (probe * target) / ctx.measureText(word).width;
@@ -72,7 +72,7 @@ export function S0Preloader() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
-  const reduced = useReducedMotion();
+  const calm = useCalm();
   const lenis = useLenis();
 
   registerGsap();
@@ -80,7 +80,7 @@ export function S0Preloader() {
   useGSAP(
     () => {
       if (done) return;
-      if (reduced) {
+      if (calm) {
         setDone(true);
         return;
       }
@@ -98,7 +98,6 @@ export function S0Preloader() {
       const styles = getComputedStyle(root.current);
       const color = styles.getPropertyValue("--theme-fg").trim();
       const family = getComputedStyle(document.documentElement).getPropertyValue("--font-panchang").trim();
-      const mobile = window.matchMedia(BREAKPOINTS.mobileQuery).matches;
       const cfg = PRELOADER.dust;
       const state = { gather: 0, exit: 0, value: PRELOADER.from };
       let dust: Dust | null = null;
@@ -142,7 +141,7 @@ export function S0Preloader() {
 
       document.fonts.load(`800 ${cfg.probePx}px ${family}`).finally(() => {
         if (cancelled) return;
-        dust = sampleWord(SITE.name, family, w, h, mobile);
+        dust = sampleWord(SITE.name, family, w, h);
         tl.play();
       });
 
@@ -150,7 +149,7 @@ export function S0Preloader() {
         cancelled = true;
       };
     },
-    { scope: root, dependencies: [reduced, lenis, done] },
+    { scope: root, dependencies: [calm, lenis, done] },
   );
 
   if (done) return null;
@@ -160,7 +159,7 @@ export function S0Preloader() {
       ref={root}
       aria-hidden="true"
       data-theme="dust"
-      className="preloader fixed inset-0 z-[60] flex flex-col justify-between bg-bg px-gutter py-8 text-fg [clip-path:inset(0%_0%_0%_0%)]"
+      className="preloader fixed inset-0 z-[60] hidden flex-col rich:flex justify-between bg-bg px-gutter py-8 text-fg [clip-path:inset(0%_0%_0%_0%)]"
     >
       <canvas ref={canvas} className="absolute inset-0 size-full" />
       <p className="label relative">{SITE.name} / {PRODUCT.promise}</p>

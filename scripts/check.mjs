@@ -35,7 +35,7 @@ async function run(view, part) {
   };
 
   if (part === "top") {
-  if (view !== "reduced") {
+  if (view === "desktop") {
     const read = () => page.locator("#storefront canvas:not([data-rain])").evaluate((c) => Array.from(c.getContext("2d").getImageData(c.width / 2 - 20, c.height / 2 - 20, 40, 40).data).reduce((a, b) => a + b, 0));
     const seen = [];
     for (const [name, p] of [["s1-start", 0], ["s1-door", 0.5], ["s1-plinth", 0.9]]) {
@@ -67,9 +67,9 @@ async function run(view, part) {
   } else {
     await go((await top("#layers")) + (view === "mobile" ? 260 : 0));
     if (view === "mobile") {
-      await page.locator("#layers ol").evaluate((el) => el.scrollTo({ left: el.children[2].offsetLeft }));
-      await page.waitForTimeout(700);
-      test(view, "S3 swipe selects a layer", (await page.locator("#layers [aria-current=step]").innerText()).toUpperCase().includes("INSOLE"));
+      await page.locator("#layers ol button").nth(2).tap();
+      await page.waitForTimeout(400);
+      test(view, "S3 tap selects a layer", (await page.locator("#layers [aria-current=step]").innerText()).toUpperCase().includes("INSOLE"));
     }
     await shot("s3");
   }
@@ -80,6 +80,10 @@ async function run(view, part) {
     await page.locator("#colorways [role=radio]").nth(2).click();
     await page.waitForTimeout(2600);
     test(view, "S4 theme changes", (await page.locator("#colorways").getAttribute("data-theme")) === "baarish");
+  } else if (view === "mobile") {
+    await page.locator("#colorways [role=radio]").nth(1).click();
+    await page.waitForTimeout(2200);
+    test(view, "S4 tap changes the colour", (await page.locator("#colorways").getAttribute("data-theme")) === "mitti");
   }
 
   } else {
@@ -109,6 +113,29 @@ async function run(view, part) {
   test(view, "S6 arrow key moves lens", (await lens.evaluate((el) => el.style.getPropertyValue("--lx"))) !== before);
   await shot("s6");
 
+  const walk = page.locator("#city-walk");
+  if (view !== "desktop") {
+    test(view, "S7 all four cities shown", (await walk.locator("article").evaluateAll((els) => els.filter((el) => getComputedStyle(el).visibility === "visible" && el.offsetHeight > 300).length)) === 4);
+    await go(await top("#city-walk"));
+    await shot("s7-walk");
+  } else {
+    const foot = () => walk.locator("article").first().locator('[data-foot="near"] [data-part="foot"]').last().evaluate((el) => el.style.transform);
+    await pinned("#city-walk", 0.02);
+    const first = await foot();
+    await shot("s7-walk");
+    await pinned("#city-walk", 0.19);
+    test(view, "S7 shoe steps with scroll", (await foot()) !== first);
+    const seen = await walk.locator("article").evaluateAll((els) => els.filter((el) => el.style.visibility === "visible").length);
+    test(view, "S7 two cities share the wipe", seen === 2, seen);
+    test(view, "S7 nav is clear over the walk", !(await page.locator("header").evaluate((el) => el.hasAttribute("data-solid"))));
+    await shot("s7-wipe");
+    await walk.locator("button").last().focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(2600);
+    test(view, "S7 keyboard jumps to Kolkata", (await walk.locator("[aria-current]").innerText()).toUpperCase() === "KOLKATA");
+    await shot("s7-last");
+  }
+
   const streets = await top("#streets ul");
   await go(streets - 500);
   if (view === "desktop") {
@@ -127,14 +154,17 @@ async function run(view, part) {
   await shot("s7");
 
   await go(await top("#walked"));
+  if (view === "mobile") {
+    const whole = await page.locator("#walked li").evaluateAll((els) => els.filter((el) => el.offsetWidth).map((el) => el.getBoundingClientRect()).filter((r) => r.left >= 0 && r.right <= innerWidth).length);
+    test(view, "S8 six photos, none cut", whole === 6, whole);
+  } else {
   const card = page.locator("#walked li").first();
-  const ribbon = () => (view === "mobile" ? page.locator("#walked ul").evaluate((el) => String(el.scrollLeft)) : card.evaluate((el) => el.style.transform));
+  const ribbon = () => card.evaluate((el) => el.style.transform);
   const a = await ribbon();
   await page.locator("#walked button").last().click();
   await page.waitForTimeout(900);
   const b = await ribbon();
   test(view, "S8 button turns ribbon", a !== b);
-  if (view !== "mobile") {
     const r = await page.locator("#walked [role=group]").boundingBox();
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
     await page.mouse.down();
@@ -146,10 +176,17 @@ async function run(view, part) {
   await shot("s8");
   await go(await top("#drop"));
   await shot("s9");
+  await go(1e7);
+  test(view, "footer credit", (await page.locator(".credit").innerText()).replace(/\s+/g, " ").toUpperCase().includes("DEVELOPED BY PANKAJ") && (await page.locator(".credit svg").count()) === 1);
+  await shot("s9-credit");
 
   }
 
-  if (view === "reduced") {
+  if (view === "mobile") {
+    const heavy = await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.includes("/frames/")).length);
+    test(view, "no 3D canvas or film frames", heavy <= 1 && (await page.locator(".fixed canvas").count()) === 0, heavy);
+  }
+  if (view !== "desktop") {
     const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-word]")].filter((w) => !["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(getComputedStyle(w).transform)).length);
     test(view, "headings visible without motion", hidden === 0, hidden);
   }
@@ -162,10 +199,53 @@ async function run(view, part) {
 }
 
 const jobs = Object.keys(views).flatMap((view) => ["top", "bottom"].map((part) => [view, part]));
+const sizes = [[320, 568], [360, 740], [430, 932], [768, 1024], [844, 390], [1024, 690]];
+async function fit([width, height]) {
+  const view = `${width}x${height}`;
+  const touch = width < 1024;
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch });
+  const page = await context.newPage();
+  await page.goto(base, { waitUntil: "load" });
+  await page.locator(".preloader").waitFor({ state: "detached", timeout: 15000 });
+  const found = await page.evaluate(() => {
+    const wide = document.documentElement.clientWidth;
+    const words = [...document.querySelectorAll("h1 [data-word], h2 [data-word]")];
+    const cut = words.filter((w) => {
+      const box = w.closest("h1, h2").getBoundingClientRect();
+      return w.offsetWidth > w.parentElement.clientWidth + 1 || w.parentElement.getBoundingClientRect().right > Math.min(wide, box.right) + 1;
+    });
+    const units = [...document.querySelectorAll("[role=timer] dl > div")].map((d) => d.querySelector("dd"));
+    const row = document.querySelector("[role=timer] dl").getBoundingClientRect();
+    const small = [...document.querySelectorAll("a, button")].filter((b) => b.offsetHeight && b.offsetHeight < 44 && !b.closest(".sr-only"));
+    return {
+      spill: document.documentElement.scrollWidth - wide,
+      cut: cut.map((w) => w.textContent).join(" "),
+      timer: units.every((u) => {
+        const range = document.createRange();
+        range.selectNodeContents(u);
+        return range.getBoundingClientRect().right <= row.right + 1;
+      }),
+      small: small.map((b) => b.textContent.trim()).join(", "),
+    };
+  });
+  test(view, "no sideways scroll", found.spill <= 0, found.spill);
+  test(view, "headings are not cut", !found.cut, found.cut);
+  test(view, "countdown fits its column", found.timer);
+  test(view, "tap targets are 44px", !found.small, found.small);
+  if (touch) {
+    await page.locator("header button").tap();
+    test(view, "menu opens", (await page.locator("header [aria-expanded]").getAttribute("aria-expanded")) === "true");
+  }
+  await context.close();
+}
+
+jobs.push(...sizes.map((size) => [size, "fit"]));
+
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [view, part] = job;
-    await run(view, part).catch((e) => test(view, `${part} run finished`, false, e.message));
+    const task = part === "fit" ? fit(view) : run(view, part);
+    await task.catch((e) => test(view, `${part} run finished`, false, e.message));
   }
 };
 try {

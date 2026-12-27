@@ -1,4 +1,5 @@
 import { SECTIONS } from "@/lib/config";
+import { SectionBody } from "@/components/ui/SectionBody";
 import { RevealHeading } from "@/components/ui/RevealHeading";
 import { SketchLens } from "@/components/ui/SketchLens";
 
@@ -11,7 +12,7 @@ export function S6Sketch() {
       id={section.id}
       data-theme={section.theme}
       aria-labelledby={headingId}
-      className="relative isolate flex min-h-svh flex-col justify-between gap-10 overflow-hidden bg-bg px-gutter pb-16 pt-section-top text-fg"
+      className="relative isolate flex flex-col md:min-h-svh justify-between gap-10 overflow-hidden bg-bg px-gutter pb-16 pt-section-top text-fg"
     >
       <div>
         <p className="label border-b border-line pb-4">
@@ -19,7 +20,9 @@ export function S6Sketch() {
         </p>
         <div className="mt-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <RevealHeading id={headingId} headline={section.headline} accent={section.accent} className="display text-display-m md:text-display" />
-          <p className="max-w-measure">{section.body}</p>
+          <p className="max-w-measure">
+            <SectionBody section={section} />
+          </p>
         </div>
       </div>
       <div className="mx-auto w-full max-w-lens">

@@ -5,6 +5,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { buildStore } from "./store.js";
 import { progressive } from "./progressive.js";
+import { buildCity } from "./cities.js";
 import { buildStill } from "./still.js";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -36,7 +37,23 @@ async function openStore(w, h, samples) {
   current = { render: progressive(renderer, made, w, h, samples) };
 }
 
+async function openCity(id, w, h, samples, near = false) {
+  const made = await buildCity(id, h > w);
+  renderer.setSize(w, h);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  made.camera.aspect = w / h;
+  made.camera.layers.set(near ? 1 : 0);
+  if (near) made.scene.background = null;
+  current = { render: progressive(renderer, made, w, h, samples, near) };
+}
+
 window.studio = {
+  city: openCity,
+  matte() {
+    current.render.matte();
+    return renderer.domElement.toDataURL("image/png");
+  },
   store: openStore,
   still: (cfg, w, h) => open(buildStill(cfg), w, h, 1.05),
   frame(p) {

@@ -3,12 +3,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { NAV, SECTIONS, SITE, TAKEOVER } from "@/lib/config";
 import { THEME_ATTR } from "@/lib/theme";
-import { registerGsap, ScrollTrigger } from "@/lib/motion";
+import { registerGsap, ScrollTrigger, useCalm } from "@/lib/motion";
 
 export function Nav() {
   const ref = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const calm = useCalm();
 
   useEffect(() => {
     registerGsap();
@@ -17,6 +18,24 @@ export function Nav() {
     let active: string | null = null;
     const liveTheme = (id: string, fallback: string) =>
       document.getElementById(id)?.getAttribute(THEME_ATTR) ?? fallback;
+    let clear: (typeof NAV.clearOver)[number] | null = null;
+    const paint = () => {
+      const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0];
+      nav.setAttribute(THEME_ATTR, clear?.theme ?? liveTheme(section.id, section.theme));
+      nav.toggleAttribute("data-solid", !clear);
+    };
+    const band = { start: `top top+=${NAV.heightPx / 2}`, end: `bottom top+=${NAV.heightPx}` };
+    const scenes = NAV.clearOver.filter((scene) => scene.still || !calm).map((scene) =>
+      ScrollTrigger.create({
+        trigger: `#${scene.id}`,
+        ...band,
+        onToggle: (self) => {
+          if (self.isActive) clear = scene;
+          else if (clear === scene) clear = null;
+          paint();
+        },
+      }),
+    );
     const triggers = SECTIONS.map((section) =>
       ScrollTrigger.create({
         trigger: `#${section.id}`,
@@ -25,27 +44,17 @@ export function Nav() {
         onToggle: (self) => {
           if (!self.isActive) return;
           active = section.id;
-          nav.setAttribute(THEME_ATTR, liveTheme(section.id, section.theme));
+          paint();
         },
       }),
     );
-    const onTheme = (e: Event) => {
-      const section = SECTIONS.find((s) => s.id === active);
-      if (section) nav.setAttribute(THEME_ATTR, liveTheme(section.id, (e as CustomEvent<string>).detail));
-    };
-    window.addEventListener(TAKEOVER.themeEvent, onTheme);
-    const solid = ScrollTrigger.create({
-      trigger: NAV.solidAfter,
-      start: "bottom top",
-      end: "max",
-      onToggle: (self) => nav.toggleAttribute("data-solid", self.isActive),
-    });
+    window.addEventListener(TAKEOVER.themeEvent, paint);
     return () => {
-      window.removeEventListener(TAKEOVER.themeEvent, onTheme);
+      window.removeEventListener(TAKEOVER.themeEvent, paint);
       triggers.forEach((t) => t.kill());
-      solid.kill();
+      scenes.forEach((t) => t.kill());
     };
-  }, []);
+  }, [calm]);
 
   useEffect(() => {
     if (!open) return;
@@ -63,13 +72,13 @@ export function Nav() {
       className="group/nav fixed inset-x-0 top-0 z-50 text-fg transition-colors duration-theme ease-theme data-[solid]:bg-bg"
     >
       <nav aria-label="Main" className="flex h-nav items-center justify-between px-gutter">
-        <a href="#top" className="display text-wordmark tracking-label" aria-label={`${SITE.name}, back to top`}>
+        <a href="#top" className="display inline-flex min-h-11 items-center text-wordmark tracking-label" aria-label={`${SITE.name}, back to top`}>
           {SITE.name}
         </a>
         <ul className="hidden gap-10 md:flex">
           {NAV.links.map((link) => (
             <li key={link.href}>
-              <a href={link.href} className="label underline-offset-4 hover:underline">
+              <a href={link.href} className="label inline-flex min-h-11 items-center underline-offset-4 hover:underline">
                 {link.label}
               </a>
             </li>

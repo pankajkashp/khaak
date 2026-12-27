@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { REVEAL } from "@/lib/config";
-import { gsap, registerGsap, useGSAP, useReducedMotion } from "@/lib/motion";
+import { gsap, registerGsap, useGSAP, useCalm } from "@/lib/motion";
 
 type Props = {
   as?: "h1" | "h2";
@@ -15,13 +15,13 @@ type Props = {
 export function RevealHeading({ as = "h2", id, headline, accent, className = "" }: Props) {
   const Tag = as;
   const root = useRef<HTMLHeadingElement>(null);
-  const reduced = useReducedMotion();
+  const calm = useCalm();
 
   registerGsap();
 
   useGSAP(
     () => {
-      if (reduced || !root.current) return;
+      if (calm || !root.current) return;
       gsap.from(root.current.querySelectorAll("[data-word]"), {
         yPercent: REVEAL.fromYPercent,
         duration: REVEAL.seconds,
@@ -30,7 +30,7 @@ export function RevealHeading({ as = "h2", id, headline, accent, className = "" 
         scrollTrigger: { trigger: root.current, start: REVEAL.start, once: true },
       });
     },
-    { scope: root, dependencies: [reduced], revertOnUpdate: true },
+    { scope: root, dependencies: [calm], revertOnUpdate: true },
   );
 
   const words = (text: string) =>

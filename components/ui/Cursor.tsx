@@ -19,23 +19,38 @@ export function Cursor() {
     const toY = gsap.quickTo(el, "y", { duration, ease: CURSOR.ease });
     document.documentElement.toggleAttribute("data-cursor-on", true);
 
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      toX(e.clientX);
-      toY(e.clientY);
-      el.toggleAttribute("data-visible", true);
-      const target = e.target instanceof Element ? e.target : null;
+    const last = { x: -1, y: -1, raf: 0 };
+    const read = (target: Element | null) => {
       const hit = target?.closest(CURSOR.targets);
       el.toggleAttribute("data-hover", Boolean(hit));
       setLabel(hit?.getAttribute("data-cursor") ?? "");
       const themed = target?.closest(`[${THEME_ATTR}]`);
       el.setAttribute(THEME_ATTR, themed?.getAttribute(THEME_ATTR) ?? "dust");
     };
+    const onScroll = () => {
+      if (last.raf || last.x < 0) return;
+      last.raf = requestAnimationFrame(() => {
+        last.raf = 0;
+        read(document.elementFromPoint(last.x, last.y));
+      });
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      toX(e.clientX);
+      toY(e.clientY);
+      el.toggleAttribute("data-visible", true);
+      last.x = e.clientX;
+      last.y = e.clientY;
+      read(e.target instanceof Element ? e.target : null);
+    };
     const onLeave = () => el.toggleAttribute("data-visible", false);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(last.raf);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       document.documentElement.toggleAttribute("data-cursor-on", false);
     };

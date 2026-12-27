@@ -3,7 +3,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
-import { CITIES, RAIN, STORE, WALKED } from "./studio/shots.mjs";
+import { CITIES, RAIN, WALK, STORE, WALKED } from "./studio/shots.mjs";
 
 const root = process.cwd();
 const only = process.argv[2] ?? "all";
@@ -40,9 +40,33 @@ async function stills(list, dir) {
   }
 }
 
+const bytes = (url) => Buffer.from(url.split(",")[1], "base64");
+
+async function plates() {
+  for (const [name, set] of Object.entries(WALK.sets)) {
+    const dir = preview ? `${preview}/${name}` : `public/images/walk/${name}`;
+    await mkdir(dir, { recursive: true });
+    const [w, h] = set.size;
+    for (const id of WALK.ids.filter((name) => !process.env.CITY || name === process.env.CITY)) {
+      const open = (near) => page.evaluate(([i, a, b, n, k]) => window.studio.city(i, a, b, n, k), [id, w, h, WALK.samples, near]);
+      await open(false);
+      const far = await sharp(await shoot(0)).webp({ quality: set.quality, effort: 6 }).toFile(`${dir}/${id}.webp`);
+      await open(true);
+      const color = await sharp(await shoot(0)).removeAlpha().raw().toBuffer();
+      const alpha = await sharp(bytes(await page.evaluate(() => window.studio.matte()))).removeAlpha().extractChannel(0).raw().toBuffer();
+      const near = await sharp(color, { raw: { width: w, height: h, channels: 3 } })
+        .joinChannel(alpha, { raw: { width: w, height: h, channels: 1 } })
+        .webp({ quality: set.quality, alphaQuality: 90, effort: 6 })
+        .toFile(`${dir}/${id}-near.webp`);
+      console.log(name, id, Math.round(far.size / 1024), "KB +", Math.round(near.size / 1024), "KB");
+    }
+  }
+}
+
 try {
   if (want("rain")) await stills(RAIN, "public/images/rain");
   if (want("cities")) await stills(CITIES, "public/images/streets");
+  if (want("walk")) await plates();
   if (want("walked")) await stills(WALKED, "public/images/walked");
   if (only === "all" || only.startsWith("store")) {
     for (const [name, set] of Object.entries(STORE.sets)) {

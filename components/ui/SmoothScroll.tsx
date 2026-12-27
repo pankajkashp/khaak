@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import Lenis from "lenis";
 import { SCROLL } from "@/lib/config";
-import { gsap, registerGsap, ScrollTrigger, useReducedMotion } from "@/lib/motion";
+import { gsap, registerGsap, ScrollTrigger, useCalm } from "@/lib/motion";
 
 const LenisContext = createContext<Lenis | null>(null);
 
@@ -12,12 +12,12 @@ export function useLenis() {
 }
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const reduced = useReducedMotion();
+  const calm = useCalm();
   const [lenis, setLenis] = useState<Lenis | null>(null);
 
   useEffect(() => {
     registerGsap();
-    if (reduced) return;
+    if (calm) return;
     const instance = new Lenis({
       lerp: SCROLL.lerp,
       wheelMultiplier: SCROLL.wheelMultiplier,
@@ -35,7 +35,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       instance.destroy();
       setLenis(null);
     };
-  }, [reduced]);
+  }, [calm]);
 
   return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 }

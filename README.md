@@ -34,7 +34,7 @@ app/                  layout (fonts, meta), page (section order), globals.css (d
 components/
   sections/           S0 Preloader … S9 Drop, one file per section
   three/              SharedCanvas (one Canvas for the page), HeroStage, Particles
-  ui/                 Nav, SmoothScroll (Lenis), Cursor, RevealHeading, SectionShell, Button, SpecBox …
+  ui/                 CityWalk, Nav, SmoothScroll (Lenis), Cursor, RevealHeading, SectionShell, Button, SpecBox …
 lib/
   config.ts           every number, copy line and setting
   theme.ts            the 5 themes and 4 colorways
@@ -42,16 +42,17 @@ lib/
   dustSim.ts          particle simulation (wind, spring, gust)
   motion.ts           GSAP registration, reduced-motion and media-query hooks
   frames.ts           frame-sequence helpers for the storefront scrub
+  gait.ts             walking steps for S7
 public/
   fonts/              Panchang, Sentient, Switzer (Fontshare)
   images/shoe/        product cutouts
-  images/             layers, rain, sketch, streets, walked
+  images/             layers, rain, sketch, streets, walk, walked
   frames/store/       144 storefront frames, desktop and mobile
 scripts/
   shoot.mjs           Playwright screenshots
   check.mjs           interaction checks per section
   derive.mjs          layers, sketch, wet and dry shoes from the master image
-  render.mjs, studio/ offline three.js renderer for the storefront, streets and ribbon images
+  render.mjs, studio/ offline three.js renderer for the storefront, city walk, streets and ribbon images
 reports/              screenshots per phase
 ```
 
@@ -72,8 +73,8 @@ reports/              screenshots per phase
 | 3 | S3 exploded layers | Done with layers cut from the master image, no GLB |
 | 4 | S4 colorway takeover | Done (image spin) |
 | 5 | S5 rain test, S9 drop and physics footer | Done |
-| 6 | S6 sketch lens, S7 jelly grid, S8 ribbon | Done with rendered stills |
-| 7 | Mobile, performance, reduced motion | Done |
+| 6 | S6 sketch lens, S7 city walk and jelly grid, S8 ribbon | Done with rendered stills |
+| 7 | Mobile, performance, reduced motion | Done. Under 1024 px the site is a separate light version: no preloader, no WebGL, no pinned scroll |
 | 7b | Deploy to Vercel | To do |
 
 To use the AI storefront video: export it as numbered WebP files into `public/frames/store/desktop` and `mobile`, then set `count` and the frame sizes in `lib/frames.ts`. The rain is drawn live on top, so export the video without heavy rain streaks.

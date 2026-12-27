@@ -78,7 +78,7 @@ export function RainSlider() {
         onPointerCancel={() => {
           dragging.current = false;
         }}
-        className="relative -mx-gutter aspect-[4/3] touch-pan-y select-none overflow-hidden md:mx-0 md:aspect-[16/9]"
+        className="relative -mx-gutter aspect-[4/3] max-h-scene touch-pan-y select-none overflow-hidden md:mx-0 md:aspect-[16/9] md:max-h-none"
         style={{ "--split": `${value}%` } as React.CSSProperties}
       >
         <Image src={cfg.after.src} alt={cfg.after.alt} fill sizes="100vw" draggable={false} className="object-cover" />

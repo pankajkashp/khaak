@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BREAKPOINTS, FALLING, FOOTER_WORDS, REVEAL } from "@/lib/config";
-import { gsap, registerGsap, useGSAP, useMediaQuery, useReducedMotion } from "@/lib/motion";
+import { FALLING, FOOTER_WORDS } from "@/lib/config";
+import { gsap, useCalm } from "@/lib/motion";
 import type { WordPhysics } from "@/lib/wordPhysics";
 
 const words = FOOTER_WORDS.flatMap((phrase) => phrase.split(" "));
@@ -10,25 +10,7 @@ const words = FOOTER_WORDS.flatMap((phrase) => phrase.split(" "));
 export function FallingWords() {
   const box = useRef<HTMLDivElement>(null);
   const shake = useRef<() => void>(() => {});
-  const reduced = useReducedMotion();
-  const mobile = useMediaQuery(BREAKPOINTS.mobileQuery);
-  const physical = !mobile && !reduced;
-
-  registerGsap();
-
-  useGSAP(
-    () => {
-      if (!mobile || reduced || !box.current) return;
-      gsap.from(box.current.querySelectorAll("[data-word]"), {
-        yPercent: REVEAL.fromYPercent,
-        duration: REVEAL.seconds,
-        ease: REVEAL.ease,
-        stagger: REVEAL.stagger,
-        scrollTrigger: { trigger: box.current, start: REVEAL.start, once: true },
-      });
-    },
-    { scope: box, dependencies: [mobile, reduced], revertOnUpdate: true },
-  );
+  const physical = !useCalm();
 
   useEffect(() => {
     const el = box.current;

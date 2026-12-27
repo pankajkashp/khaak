@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { BREAKPOINTS, PRODUCT, SECTIONS, SHOE_IMAGES, TAKEOVER } from "@/lib/config";
+import { PRODUCT, SECTIONS, SHOE_IMAGES, TAKEOVER } from "@/lib/config";
 import { COLORWAYS, THEME_ATTR } from "@/lib/theme";
-import { gsap, registerGsap, ScrollTrigger, useMediaQuery, useReducedMotion } from "@/lib/motion";
+import { gsap, registerGsap, ScrollTrigger, useCalm, useReducedMotion } from "@/lib/motion";
 import { useLenis } from "@/components/ui/SmoothScroll";
 import { RevealHeading } from "@/components/ui/RevealHeading";
 
@@ -26,7 +26,7 @@ export function S4Colorways() {
   const tl = useRef<gsap.core.Timeline | null>(null);
   const [index, setIndex] = useState(0);
   const reduced = useReducedMotion();
-  const mobile = useMediaQuery(BREAKPOINTS.mobileQuery);
+  const calm = useCalm();
   const lenis = useLenis();
 
   const announce = useCallback((theme: string) => {
@@ -94,7 +94,7 @@ export function S4Colorways() {
   useEffect(() => {
     registerGsap();
     shoes.current.forEach((el, i) => gsap.set(el, { autoAlpha: i === current.current ? 1 : 0 }));
-    if (mobile || reduced || !root.current) return;
+    if (calm || !root.current) return;
     const st = ScrollTrigger.create({
       trigger: root.current,
       start: "top top",
@@ -111,7 +111,7 @@ export function S4Colorways() {
       trigger.current = null;
       ScrollTrigger.refresh();
     };
-  }, [mobile, reduced, goTo]);
+  }, [calm, goTo]);
 
   const pick = (i: number) => {
     const st = trigger.current;
@@ -141,15 +141,10 @@ export function S4Colorways() {
       id={section.id}
       data-theme={COLORWAYS[0].id}
       aria-labelledby={headingId}
-      className="relative isolate flex min-h-svh flex-col overflow-hidden px-gutter pb-10 pt-section-top text-fg transition-colors duration-theme ease-theme"
+      className="relative isolate flex flex-col overflow-hidden md:min-h-svh px-gutter pb-10 pt-section-top text-fg transition-colors duration-theme ease-theme"
     >
       <div ref={base} data-theme={COLORWAYS[0].id} aria-hidden="true" className="absolute inset-0 -z-10 bg-bg" />
       <div ref={sweep} data-theme={COLORWAYS[0].id} aria-hidden="true" className="absolute inset-0 -z-10 bg-bg [clip-path:circle(0px_at_50%_50%)]" />
-
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex select-none flex-col items-center justify-center text-word">
-        <p className="font-deva text-display-lg leading-none">{c.devanagari}</p>
-        <p className="display text-display-xl">{c.name}</p>
-      </div>
 
       <div className="relative flex items-baseline justify-between gap-6 border-b border-line pb-4">
         <p className="label">
@@ -162,12 +157,17 @@ export function S4Colorways() {
 
       <RevealHeading
         id={headingId}
-        headline={section.headline}
+        headline={(calm && section.calm?.headline) || section.headline}
         accent={section.accent}
-        className="display relative mt-6 text-h2 md:text-display"
+        className="display relative mt-6 text-display-m md:text-display"
       />
 
-      <div ref={stage} className="relative mx-auto my-6 aspect-[2/1] w-full flex-1 perspective-distant md:my-0 md:w-3/5">
+      <div aria-hidden="true" className="pointer-events-none mt-8 flex select-none flex-col items-center text-word md:absolute md:inset-0 md:-z-10 md:mt-0 md:justify-center">
+        <p className="hidden font-deva text-display-lg leading-none md:block">{c.devanagari}</p>
+        <p className="display text-word-m md:text-display-xl">{c.name}</p>
+      </div>
+
+      <div ref={stage} className="relative mx-auto -mt-[7vw] mb-6 aspect-[2/1] max-h-shoe w-full flex-1 perspective-distant md:max-h-none md:my-0 md:w-3/5">
         {COLORWAYS.map((cw, i) => (
           <div
             key={cw.id}
@@ -180,7 +180,7 @@ export function S4Colorways() {
               src={src(cw.id)}
               alt={`Monsoon 01 in ${cw.name}`}
               fill
-              sizes="(max-width: 767px) 100vw, 60vw"
+              sizes="(max-width: 1023px) 100vw, 60vw"
               className="object-contain"
               priority={i === 0}
             />
@@ -218,7 +218,7 @@ export function S4Colorways() {
 
         <div className="md:text-right">
           <p className="label">Price</p>
-          <p className="display mt-1 text-h2">{PRODUCT.price}</p>
+          <p className="display mt-1 whitespace-nowrap text-h2 md:text-count">{PRODUCT.price}</p>
         </div>
       </div>
     </section>

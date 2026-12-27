@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { BREAKPOINTS } from "@/lib/config";
 
 let registered = false;
 
@@ -40,5 +41,7 @@ export function useMediaQuery(query: string) {
     () => false,
   );
 }
+
+export const useCalm = () => useMediaQuery(BREAKPOINTS.calmQuery);
 
 export { gsap, ScrollTrigger, useGSAP };

@@ -186,12 +186,12 @@ export function tileMaterial(colors) {
   return new THREE.MeshStandardMaterial({ map, roughness: 0.45 });
 }
 
-export function mirrorFloor(scene, floors) {
+export function mirrorFloor(scene, floors, shift = 4) {
   const mirror = new Reflector(new THREE.PlaneGeometry(1, 1), { textureWidth: 1280, textureHeight: 1280, clipBias: 0.002, multisample: 0 });
   mirror.rotation.x = -Math.PI / 2;
   mirror.layers.disableAll();
   scene.add(mirror);
-  const shared = { tMirror: { value: mirror.getRenderTarget().texture }, mirrorMatrix: { value: new THREE.Matrix4() }, uSample: { value: 0 } };
+  const shared = { tMirror: { value: mirror.getRenderTarget().texture }, mirrorMatrix: { value: new THREE.Matrix4() }, uSample: { value: 0 }, uShift: { value: shift } };
   for (const { mesh, puddles, rough, strength } of floors) {
     mesh.material.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, shared, { uPuddles: { value: puddles }, uRough: { value: rough }, uStrength: { value: strength } });
@@ -200,13 +200,13 @@ export function mirrorFloor(scene, floors) {
         .replace("#include <common>", `#include <common>
           varying vec3 vWorld;
           uniform sampler2D tMirror; uniform mat4 mirrorMatrix;
-          uniform float uSample, uPuddles, uRough, uStrength;
+          uniform float uShift, uSample, uPuddles, uRough, uStrength;
           float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
           float n1(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
             return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
           float f1(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * n1(p); p = p * 2.03 + 7.1; a *= .5; } return s; }`)
         .replace("#include <map_fragment>", `#include <map_fragment>
-          float pool = uPuddles > 0. ? smoothstep(.43, .56, f1(vWorld.xz * vec2(1.05, .6) + 4.)) : 0.;
+          float pool = uPuddles > 0. ? smoothstep(.43, .56, f1(vWorld.xz * vec2(1.05, .6) + uShift)) : 0.;
           diffuseColor.rgb *= mix(1., .3, pool * uPuddles);`)
         .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .2, pool);")
         .replace("#include <opaque_fragment>", `
@@ -232,6 +232,7 @@ export function mirrorFloor(scene, floors) {
     for (const f of floors) f.mesh.visible = false;
     mirror.updateMatrixWorld();
     mirror.forceUpdate = true;
+    mirror.getReflectionCamera(camera).layers.enable(1);
     mirror.onBeforeRender(renderer, scene, camera);
     shared.mirrorMatrix.value.copy(mirror.material.uniforms.textureMatrix.value).multiply(mirror.matrixWorld.clone().invert());
     for (const f of floors) f.mesh.visible = true;
